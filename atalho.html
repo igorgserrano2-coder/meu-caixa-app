@@ -8,11 +8,11 @@
 
   <meta name="robots" content="noindex, nofollow">
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="apple-touch-icon" href="./static/298c2263bc50/icone-192.png">
-  <link rel="icon" href="./static/298c2263bc50/icone-192.png">
-  <link rel="stylesheet" href="./static/298c2263bc50/bootstrap.min.css">
-  <link rel="stylesheet" href="./static/298c2263bc50/estilo.css">
-  <link rel="stylesheet" href="./static/298c2263bc50/pages.css">
+  <link rel="apple-touch-icon" href="./static/08d86dde8ce2/icone-192.png">
+  <link rel="icon" href="./static/08d86dde8ce2/icone-192.png">
+  <link rel="stylesheet" href="./static/08d86dde8ce2/bootstrap.min.css">
+  <link rel="stylesheet" href="./static/08d86dde8ce2/estilo.css">
+  <link rel="stylesheet" href="./static/08d86dde8ce2/pages.css">
 
 </head>
 <body>
@@ -98,7 +98,7 @@
       </section>
 
       <section id="resumo" class="summary-cards" aria-label="Totais do período">
-        <article class="summary-card"><span class="metric-icon metric-balance"><svg class="icon" aria-hidden="true"><use href="#i-wallet"></use></svg></span><p id="saldo-titulo">Saldo do período</p><strong id="saldo">—</strong><small id="saldo-base" class="muted" hidden></small><small id="saldo-anterior" class="muted" hidden></small><small id="saldo-ajuste" class="muted" hidden></small></article>
+        <article class="summary-card"><span class="metric-icon metric-balance"><svg class="icon" aria-hidden="true"><use href="#i-wallet"></use></svg></span><p id="saldo-titulo">Saldo do período</p><strong id="saldo">—</strong><button id="ver-calculo-saldo" type="button" class="btn btn-sm btn-outline-secondary" hidden>Ver cálculo</button></article>
         <article class="summary-card"><span class="metric-icon metric-income"><svg class="icon" aria-hidden="true"><use href="#i-in"></use></svg></span><p>Entradas</p><strong id="entradas">—</strong></article>
         <article class="summary-card"><span class="metric-icon metric-expense"><svg class="icon" aria-hidden="true"><use href="#i-out"></use></svg></span><p>Despesas</p><strong id="despesas">—</strong></article>
         <p id="comparacao" class="muted comparacao"></p>
@@ -239,8 +239,30 @@
           <div class="panel-head"><div><h2>Vencimentos do mês</h2><p id="faturas-contagem"></p></div></div>
           <div id="faturas-lista" class="conjunto-faturas"></div>
         </article>
+        <article id="faturas-contas-futuras" class="panel painel-faturas" hidden>
+          <div class="panel-head"><div><h2>Boletos e contas futuras</h2><p id="futuras-central-total"></p></div>
+            <button type="button" id="abrir-planejamento-futuras" class="btn btn-outline-secondary btn-sm">Abrir Planejamento</button>
+          </div>
+          <div id="futuras-central-lista" class="conjunto-faturas"></div>
+        </article>
       </section>
       <section id="gestao" class="gestao-grid" hidden>
+        <article id="contas-futuras" class="panel contas-futuras">
+          <div class="panel-head"><div><h2>Contas futuras</h2><p>Programe boletos e contas. A despesa só entra quando você registrar o pagamento.</p></div></div>
+          <form id="futura-form" class="config-form">
+            <label>Descrição<input id="futura-descricao" class="form-control" maxlength="145" required></label>
+            <label>Valor (R$)<input id="futura-valor" class="form-control" inputmode="decimal" maxlength="17" required></label>
+            <label>Vencimento<input id="futura-vencimento" class="form-control" type="date" min="1900-01-01" required></label>
+            <label>Forma de pagamento<select id="futura-meio" class="form-select">
+              <option value="boleto">Boleto</option><option value="pix">Pix</option><option value="debito">Cartão de débito</option>
+              <option value="dinheiro">Dinheiro</option><option value="transferencia">Transferência</option><option value="outro">Outro</option>
+            </select></label>
+            <label>Banco, se houver<input id="futura-banco" class="form-control" maxlength="80" list="bancos"></label>
+            <label class="futura-mensal"><input id="futura-mensal" type="checkbox"> Repetir todo mês</label>
+            <div class="futura-acoes"><button id="futura-salvar" type="submit" class="btn btn-accent">Salvar conta futura</button><button id="futura-cancelar" type="button" class="btn btn-outline-secondary" hidden>Cancelar edição</button></div>
+          </form>
+          <div id="futuras-planejadas" class="conjunto-faturas"></div>
+        </article>
         <article class="panel"><div class="panel-head"><div><h2>Favoritos</h2><p>Reaproveite a descrição, o banco e o pagamento.</p></div></div><div id="favoritos" class="config-lista"></div></article>
         <article class="panel"><div class="panel-head"><div><h2>Recorrências</h2><p>Os vencimentos geram lançamentos para revisão.</p></div></div><div id="recorrencias" class="config-lista"></div></article>
         <article class="panel"><div class="panel-head"><div><h2>Orçamentos mensais</h2><p>Compare o que gastou com o limite de cada categoria.</p></div></div>
@@ -302,8 +324,26 @@
     <div class="dialog-actions"><button class="btn btn-outline-secondary" value="cancelar" autofocus>Cancelar</button><button id="conf-botao" class="btn btn-accent" value="ok">Confirmar</button></div>
   </form>
 </dialog>
+<dialog id="detalhes-saldo" aria-labelledby="detalhes-saldo-titulo">
+  <form method="dialog">
+    <div class="dialog-head"><h2 id="detalhes-saldo-titulo">Como o saldo foi calculado</h2></div>
+    <p id="detalhes-saldo-periodo" class="muted"></p>
+    <dl id="detalhes-saldo-totais" class="detalhes-saldo-totais"></dl>
+    <div id="detalhes-saldo-origens"></div>
+    <div class="dialog-actions"><button class="btn btn-accent" autofocus>Fechar</button></div>
+  </form>
+</dialog>
+<dialog id="futura-pagamento" aria-labelledby="futura-pagamento-titulo">
+  <form id="futura-pagamento-form">
+    <div class="dialog-head"><h2 id="futura-pagamento-titulo">Registrar pagamento</h2></div>
+    <p id="futura-pagamento-resumo"></p>
+    <label>Data do pagamento<input id="futura-pagamento-data" type="date" class="form-control" required></label>
+    <p id="futura-pagamento-erro" class="text-danger" role="alert" hidden></p>
+    <div class="dialog-actions"><button id="futura-pagamento-cancelar" type="button" class="btn btn-outline-secondary">Cancelar</button><button class="btn btn-accent" type="submit">Marcar como paga</button></div>
+  </form>
+</dialog>
 <section id="relatorio-impresso" hidden></section>
-<script type="module" src="./static/298c2263bc50/pages.mjs"></script>
+<script type="module" src="./static/08d86dde8ce2/pages.mjs"></script>
 
 </body>
 </html>
