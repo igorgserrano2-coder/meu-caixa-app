@@ -8,11 +8,11 @@
 
   <meta name="robots" content="noindex, nofollow">
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="apple-touch-icon" href="./static/icone-192.png">
-  <link rel="icon" href="./static/icone-192.png">
-  <link rel="stylesheet" href="./static/bootstrap.min.css">
-  <link rel="stylesheet" href="./static/estilo.css">
-  <link rel="stylesheet" href="./static/pages.css">
+  <link rel="apple-touch-icon" href="./static/a59f2ba018d1/icone-192.png">
+  <link rel="icon" href="./static/a59f2ba018d1/icone-192.png">
+  <link rel="stylesheet" href="./static/a59f2ba018d1/bootstrap.min.css">
+  <link rel="stylesheet" href="./static/a59f2ba018d1/estilo.css">
+  <link rel="stylesheet" href="./static/a59f2ba018d1/pages.css">
 
 </head>
 <body>
@@ -42,6 +42,7 @@
       <button data-view="lista" class="nav-item"><svg class="icon" aria-hidden="true"><use href="#i-table"></use></svg> <span>Lançamentos</span></button>
       <button data-view="revisao" class="nav-item"><svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg> <span>Revisão</span> <b id="nav-count" hidden></b></button>
       <button data-view="relatorios" class="nav-item"><svg class="icon" aria-hidden="true"><use href="#i-chart"></use></svg> <span>Relatórios</span></button>
+      <button data-view="bancos" class="nav-item"><svg class="icon" aria-hidden="true"><use href="#i-wallet"></use></svg> <span>Bancos</span></button>
       <button data-view="gestao" class="nav-item"><svg class="icon" aria-hidden="true"><use href="#i-wallet"></use></svg> <span>Planejamento</span></button>
     </nav>
   </aside>
@@ -51,7 +52,11 @@
       <div class="top-actions">
         <label for="tema" class="visually-hidden">Tema</label>
         <select id="tema" class="form-select" aria-label="Tema"><option value="sistema">Tema do sistema</option><option value="claro">Claro</option><option value="escuro">Escuro</option></select>
-        <button class="btn btn-accent" id="novo"><svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg> <span>Novo lançamento</span></button>
+        <details id="menu-paleta" class="menu-paleta">
+          <summary class="btn btn-outline-secondary"><span class="amostra-paleta" aria-hidden="true"></span>Cores</summary>
+          <fieldset id="paletas" class="paletas"><legend>Cor do aplicativo</legend></fieldset>
+        </details>
+        <button class="btn btn-accent" id="novo" aria-label="Novo lançamento"><svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg> <span class="novo-completo">Novo lançamento</span><span class="novo-curto" aria-hidden="true">Novo</span></button>
       </div>
     </header>
     <div class="content">
@@ -83,7 +88,7 @@
       </section>
 
       <section id="resumo" class="summary-cards" aria-label="Totais do período">
-        <article class="summary-card"><span class="metric-icon metric-balance"><svg class="icon" aria-hidden="true"><use href="#i-wallet"></use></svg></span><p>Saldo do período</p><strong id="saldo">—</strong></article>
+        <article class="summary-card"><span class="metric-icon metric-balance"><svg class="icon" aria-hidden="true"><use href="#i-wallet"></use></svg></span><p>Saldo do período</p><strong id="saldo">—</strong><small id="saldo-base" class="muted" hidden></small></article>
         <article class="summary-card"><span class="metric-icon metric-income"><svg class="icon" aria-hidden="true"><use href="#i-in"></use></svg></span><p>Entradas</p><strong id="entradas">—</strong></article>
         <article class="summary-card"><span class="metric-icon metric-expense"><svg class="icon" aria-hidden="true"><use href="#i-out"></use></svg></span><p>Despesas</p><strong id="despesas">—</strong></article>
         <p id="comparacao" class="muted comparacao"></p>
@@ -137,18 +142,29 @@
         <div id="pendentes"></div>
       </section>
 
+      <section id="painel-bancos" hidden>
+        <article class="panel cadastro-banco">
+          <div class="panel-head"><div><h2 id="banco-titulo">Cadastrar banco</h2><p>Use como referência o saldo antes dos lançamentos da data escolhida.</p></div></div>
+          <form id="banco-form" class="config-form">
+            <label>Nome do banco<input id="conta-nome" list="bancos" class="form-control" maxlength="80" required></label>
+            <label>Saldo inicial (R$)<input id="conta-saldo" class="form-control" inputmode="decimal" maxlength="17" placeholder="0,00" required></label>
+            <label>Data do saldo inicial<input id="conta-data" class="form-control" type="date" min="1900-01-01" max="9999-12-31" required></label>
+            <label class="conta-credito"><input id="conta-credito" type="checkbox"> Tem cartão de crédito</label>
+            <fieldset id="conta-cartao" class="config-form conta-cartao" hidden>
+              <legend>Cartão de crédito</legend>
+              <label>Limite (R$)<input id="conta-limite" class="form-control" inputmode="decimal" maxlength="17" placeholder="0,00"></label>
+              <label>Dia do fechamento<input id="conta-fechamento" class="form-control" type="number" min="1" max="31"></label>
+              <label>Dia do vencimento<input id="conta-vencimento" class="form-control" type="number" min="1" max="31"></label>
+            </fieldset>
+            <div class="banco-acoes"><button class="btn btn-accent" type="submit">Salvar banco</button><button id="conta-cancelar" class="btn btn-outline-secondary" type="button" hidden>Cancelar edição</button></div>
+            <p id="conta-erro" class="text-danger" role="alert" hidden></p>
+          </form>
+        </article>
+        <div class="banco-grade" id="contas"></div>
+      </section>
       <section id="gestao" class="gestao-grid" hidden>
         <article class="panel"><div class="panel-head"><div><h2>Favoritos</h2><p>Reaproveite a descrição, o banco e o pagamento.</p></div></div><div id="favoritos" class="config-lista"></div></article>
         <article class="panel"><div class="panel-head"><div><h2>Recorrências</h2><p>Os vencimentos geram lançamentos para revisão.</p></div></div><div id="recorrencias" class="config-lista"></div></article>
-        <article class="panel"><div class="panel-head"><div><h2>Faturas</h2><p>Compras agrupadas pelo fechamento de cada cartão.</p></div></div>
-          <form id="cartao-form" class="config-form">
-            <label>Banco ou cartão<input id="cartao-banco" class="form-control" maxlength="80" required></label>
-            <label>Dia de fechamento<input id="cartao-fechamento" type="number" class="form-control" min="1" max="31" required></label>
-            <label>Dia de vencimento<input id="cartao-vencimento" type="number" class="form-control" min="1" max="31" required></label>
-            <button class="btn btn-accent" type="submit">Salvar cartão</button>
-          </form>
-          <div id="cartoes" class="config-lista"></div>
-        </article>
         <article class="panel"><div class="panel-head"><div><h2>Orçamentos mensais</h2><p>Compare o que gastou com o limite de cada categoria.</p></div></div>
           <form id="orcamento-form" class="config-form">
             <label>Categoria<input id="orcamento-categoria" list="categorias" class="form-control" maxlength="60" required></label>
@@ -179,7 +195,9 @@
       <label>Valor (R$)<input id="valor" class="form-control" inputmode="decimal" maxlength="17" placeholder="0,00"></label>
       <label>Data<input id="dia" type="date" class="form-control" required></label>
       <label>Forma de pagamento<select id="meio" class="form-select"></select></label>
-      <label>Banco ou cartão<input id="banco" list="bancos" class="form-control" maxlength="80"></label>
+      <label>Banco ou cartão<select id="banco-selecao" class="form-select"></select></label>
+      <label id="outro-banco" hidden>Nome do outro banco<input id="banco" class="form-control" maxlength="80"></label>
+      <small id="aviso-banco" class="muted full" hidden></small>
       <label>Categoria<input id="categoria" list="categorias" class="form-control" maxlength="60"></label>
       <label id="parcelas-box" hidden>Parcelas<input id="parcelas" type="number" min="1" max="48" class="form-control" value="1"></label>
       <label class="full" id="quitacao-box"><input type="checkbox" id="quitacao"> É pagamento de fatura</label>
@@ -202,7 +220,7 @@
   </form>
 </dialog>
 <section id="relatorio-impresso" hidden></section>
-<script type="module" src="./static/pages.mjs"></script>
+<script type="module" src="./static/a59f2ba018d1/pages.mjs"></script>
 
 </body>
 </html>
