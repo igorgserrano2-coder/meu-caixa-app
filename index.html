@@ -8,11 +8,11 @@
 
   <meta name="robots" content="noindex, nofollow">
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="apple-touch-icon" href="./static/9bed59ad7861/icone-192.png">
-  <link rel="icon" href="./static/9bed59ad7861/icone-192.png">
-  <link rel="stylesheet" href="./static/9bed59ad7861/bootstrap.min.css">
-  <link rel="stylesheet" href="./static/9bed59ad7861/estilo.css">
-  <link rel="stylesheet" href="./static/9bed59ad7861/pages.css">
+  <link rel="apple-touch-icon" href="./static/ce6a6ebcbc25/icone-192.png">
+  <link rel="icon" href="./static/ce6a6ebcbc25/icone-192.png">
+  <link rel="stylesheet" href="./static/ce6a6ebcbc25/bootstrap.min.css">
+  <link rel="stylesheet" href="./static/ce6a6ebcbc25/estilo.css">
+  <link rel="stylesheet" href="./static/ce6a6ebcbc25/pages.css">
 
 </head>
 <body>
@@ -44,6 +44,7 @@
       <button data-view="revisao" class="nav-item"><svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg> <span>Revisão</span> <b id="nav-count" hidden></b></button>
       <button data-view="relatorios" class="nav-item"><svg class="icon" aria-hidden="true"><use href="#i-chart"></use></svg> <span>Relatórios</span></button>
       <button data-view="bancos" class="nav-item"><svg class="icon" aria-hidden="true"><use href="#i-wallet"></use></svg> <span>Bancos</span></button>
+      <button data-view="carteira" class="nav-item"><svg class="icon" aria-hidden="true"><use href="#i-wallet"></use></svg> <span>Carteira</span></button>
       <button data-view="faturas" class="nav-item"><svg class="icon" aria-hidden="true"><use href="#i-table"></use></svg> <span>Faturas</span></button>
       <button data-view="gestao" class="nav-item"><svg class="icon" aria-hidden="true"><use href="#i-wallet"></use></svg> <span>Planejamento</span></button>
     </nav>
@@ -94,7 +95,7 @@
       </section>
 
       <section id="resumo" class="summary-cards" aria-label="Totais do período">
-        <article class="summary-card"><span class="metric-icon metric-balance"><svg class="icon" aria-hidden="true"><use href="#i-wallet"></use></svg></span><p>Saldo do período</p><strong id="saldo">—</strong><small id="saldo-base" class="muted" hidden></small><small id="saldo-anterior" class="muted" hidden></small><small id="saldo-ajuste" class="muted" hidden></small></article>
+        <article class="summary-card"><span class="metric-icon metric-balance"><svg class="icon" aria-hidden="true"><use href="#i-wallet"></use></svg></span><p id="saldo-titulo">Saldo do período</p><strong id="saldo">—</strong><small id="saldo-base" class="muted" hidden></small><small id="saldo-anterior" class="muted" hidden></small><small id="saldo-ajuste" class="muted" hidden></small></article>
         <article class="summary-card"><span class="metric-icon metric-income"><svg class="icon" aria-hidden="true"><use href="#i-in"></use></svg></span><p>Entradas</p><strong id="entradas">—</strong></article>
         <article class="summary-card"><span class="metric-icon metric-expense"><svg class="icon" aria-hidden="true"><use href="#i-out"></use></svg></span><p>Despesas</p><strong id="despesas">—</strong></article>
         <p id="comparacao" class="muted comparacao"></p>
@@ -268,7 +269,7 @@
   </form>
 </dialog>
 <section id="relatorio-impresso" hidden></section>
-<script type="module" src="./static/9bed59ad7861/pages.mjs"></script>
+<script type="module" src="./static/ce6a6ebcbc25/pages.mjs"></script>
 
 </body>
 </html>
