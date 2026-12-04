@@ -1,0 +1,180 @@
+export function configurarVoz({ botao, cancelar, status, receber }) {
+  const Reconhecimento = globalThis.SpeechRecognition || globalThis.webkitSpeechRecognition;
+  const podeGravar = Boolean(navigator.mediaDevices?.getUserMedia && globalThis.MediaRecorder && globalThis.Worker);
+  let reconhecimento;
+  let gravador;
+  let sessao = 0;
+  let inicio;
+  let intervalo;
+  let trabalhando = false;
+  let gravacao = false;
+  let ignorarNativo = /iPad|iPhone|iPod/.test(navigator.userAgent) && podeGravar;
+  let transcritor;
+
+  function tela(ativa, texto) {
+    gravacao = ativa;
+    botao.setAttribute("aria-pressed", String(ativa));
+    botao.setAttribute("aria-label", ativa ? "Parar gravação" : "Gravar voz");
+    botao.title = ativa ? "Parar gravação" : "Gravar voz";
+    cancelar.hidden = !ativa;
+    clearInterval(intervalo);
+    status.textContent = texto;
+    if (ativa) {
+      inicio = Date.now();
+      intervalo = setInterval(() => {
+        const segundos = Math.floor((Date.now() - inicio) / 1000);
+        status.textContent = "Gravando · 0:" + String(segundos).padStart(2, "0");
+        if (segundos >= 20) parar();
+      }, 250);
+    }
+  }
+
+  function erro(mensagem) {
+    tela(false, mensagem + " Você também pode usar o ditado do teclado.");
+    trabalhando = false;
+  }
+
+  function parar() {
+    if (gravador?.state === "recording") gravador.stop();
+    else if (reconhecimento) {
+      try { reconhecimento.stop(); } catch { erro("Não consegui concluir a gravação."); }
+    }
+  }
+
+  function transcrever(audio) {
+    transcritor ||= new Worker(new URL("./transcrever.worker.mjs", import.meta.url), { type: "module" });
+    return new Promise((resolve, reject) => {
+      let timer;
+      const encerrar = () => {
+        clearTimeout(timer);
+        transcritor?.removeEventListener("message", evento);
+        transcritor?.removeEventListener("error", falha);
+      };
+      const falha = () => {
+        encerrar();
+        transcritor?.terminate();
+        transcritor = null;
+        reject(new Error("Não consegui transcrever agora."));
+      };
+      const evento = ({ data }) => {
+        if (data.progresso !== undefined) {
+          status.textContent = "Preparando a transcrição…";
+          return;
+        }
+        encerrar();
+        if (data.erro) reject(new Error(data.erro)); else resolve(data.texto);
+      };
+      timer = setTimeout(falha, 180000);
+      transcritor.addEventListener("message", evento);
+      transcritor.addEventListener("error", falha);
+      transcritor.postMessage(audio, [audio.buffer]);
+    });
+  }
+
+  async function amostras(blob) {
+    const Contexto = globalThis.AudioContext || globalThis.webkitAudioContext;
+    const Offline = globalThis.OfflineAudioContext || globalThis.webkitOfflineAudioContext;
+    const contexto = new Contexto();
+    let buffer;
+    try { buffer = await contexto.decodeAudioData(await blob.arrayBuffer()); }
+    finally { await contexto.close(); }
+    if (buffer.duration < .2) throw new Error("A gravação ficou muito curta.");
+    const mono = new Offline(1, Math.ceil(buffer.duration * 16000), 16000);
+    const fonte = mono.createBufferSource();
+    fonte.buffer = buffer;
+    fonte.connect(mono.destination);
+    fonte.start();
+    return (await mono.startRendering()).getChannelData(0).slice();
+  }
+
+  async function gravar() {
+    const id = ++sessao;
+    let stream;
+    try {
+      trabalhando = true;
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      if (id !== sessao) return;
+      const recorder = new MediaRecorder(stream);
+      const partes = [];
+      gravador = recorder;
+      recorder.ondataavailable = (evento) => { if (evento.data.size) partes.push(evento.data); };
+      recorder.onerror = () => {
+        ++sessao;
+        stream.getTracks().forEach((track) => track.stop());
+        gravador = null;
+        erro("Não consegui gravar.");
+      };
+      recorder.onstop = async () => {
+        stream.getTracks().forEach((track) => track.stop());
+        gravador = null;
+        if (id !== sessao) return;
+        tela(false, "Transcrevendo… Na primeira vez pode demorar.");
+        try {
+          const texto = (await transcrever(await amostras(new Blob(partes, { type: recorder.mimeType })))).trim();
+          if (!texto) throw new Error("Não consegui entender a gravação.");
+          status.textContent = "Áudio transcrito.";
+          receber(texto);
+        } catch (falha) {
+          erro(falha.message || "Não consegui transcrever.");
+        } finally {
+          trabalhando = false;
+        }
+      };
+      recorder.start();
+      tela(true, "Gravando · 0:00");
+    } catch {
+      stream?.getTracks().forEach((track) => track.stop());
+      erro("O microfone não está disponível.");
+    } finally {
+      if (id !== sessao) stream?.getTracks().forEach((track) => track.stop());
+    }
+  }
+
+  function ouvir() {
+    const id = ++sessao;
+    const voz = new Reconhecimento();
+    reconhecimento = voz;
+    voz.lang = "pt-BR";
+    voz.interimResults = true;
+    voz.continuous = true;
+    let legenda = "";
+    let falhou = false;
+    voz.onresult = (evento) => {
+      legenda = Array.from(evento.results).map((resultado) => resultado[0].transcript).join(" ").trim();
+    };
+    voz.onerror = () => {
+      falhou = true;
+      ignorarNativo = podeGravar;
+      erro(podeGravar ? "O ditado do navegador falhou. Toque no microfone para tentar a gravação." : "Não consegui ouvir.");
+    };
+    voz.onend = () => {
+      if (reconhecimento === voz) reconhecimento = null;
+      if (id !== sessao || falhou) return;
+      tela(false, legenda ? "Áudio transcrito." : "Nenhuma fala detectada.");
+      trabalhando = false;
+      if (legenda) receber(legenda);
+    };
+    trabalhando = true;
+    try { voz.start(); tela(true, "Gravando · 0:00"); }
+    catch {
+      reconhecimento = null;
+      ignorarNativo = podeGravar;
+      erro("O reconhecimento de voz não iniciou. Tente novamente.");
+    }
+  }
+
+  botao.addEventListener("click", () => {
+    if (gravacao) return parar();
+    if (trabalhando) return;
+    if (Reconhecimento && !ignorarNativo) ouvir();
+    else if (podeGravar) gravar();
+    else erro("O microfone direto não está disponível neste navegador.");
+  });
+  cancelar.addEventListener("click", () => {
+    ++sessao;
+    if (gravador?.state === "recording") gravador.stop();
+    try { reconhecimento?.abort(); } catch { /* já encerrado */ }
+    tela(false, "Gravação cancelada.");
+    trabalhando = false;
+  });
+}

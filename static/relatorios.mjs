@@ -1,0 +1,95 @@
+import { meios } from "./frase.mjs";
+import { moeda, dataCurta, tipos, totais, descricaoLinha, detalhesPagamento, baixar } from "./recursos.mjs";
+
+function textoCSV(valor) {
+  const texto = String(valor);
+  return '"' + (/^\s*[=+\-@\t\r]/.test(texto) ? "'" : "") + texto.replace(/"/g, '""') + '"';
+}
+
+export function baixarCSV(linhas) {
+  const tabela = [["Data", "Descrição", "Tipo", "Pagamento", "Banco", "Categoria", "Valor (R$)", "Observação"]];
+  for (const item of linhas) tabela.push([item.dia, descricaoLinha(item), tipos[item.tipo],
+    meios[item.meio] || "", item.banco, item.categoria || "",
+    (item.centavos / 100).toFixed(2).replace(".", ","), item.quitacao ? "Pagamento de fatura fora dos totais" : ""]);
+  baixar("meu-caixa.csv", "\ufeff" + tabela.map((linha) => linha.map(textoCSV).join(";")).join("\r\n"),
+    "text/csv;charset=utf-8");
+}
+
+function campos(item) {
+  return [dataCurta(item.dia), descricaoLinha(item), tipos[item.tipo], detalhesPagamento(item),
+    item.categoria || "—", moeda(item.centavos), item.quitacao ? "Fatura fora dos totais" : ""];
+}
+
+function textoTotais(linhas) {
+  const valores = totais(linhas);
+  return "Entradas " + moeda(valores.entrada) + "   •   Despesas " + moeda(valores.despesa) +
+    "   •   Saldo " + moeda(valores.saldo);
+}
+
+export function imprimir(linhas, contexto, area) {
+  area.replaceChildren();
+  const adicionar = (tag, pai, texto) => {
+    const novo = document.createElement(tag);
+    novo.textContent = texto;
+    pai.append(novo);
+    return novo;
+  };
+  adicionar("h1", area, "Meu Caixa · Relatório");
+  adicionar("p", area, contexto);
+  adicionar("p", area, textoTotais(linhas));
+  const tabela = adicionar("table", area, "");
+  const header = tabela.createTHead().insertRow();
+  for (const coluna of ["Data", "Descrição", "Tipo", "Pagamento", "Categoria", "Valor", "Observação"]) adicionar("th", header, coluna);
+  const corpo = tabela.createTBody();
+  for (const item of linhas) {
+    const linha = corpo.insertRow();
+    for (const valor of campos(item)) adicionar("td", linha, valor);
+  }
+  area.hidden = false;
+  document.body.classList.add("imprimindo");
+  window.addEventListener("afterprint", () => {
+    document.body.classList.remove("imprimindo");
+    area.hidden = true;
+  }, { once: true });
+  window.print();
+}
+
+export async function baixarPDF(linhas, contexto) {
+  const { jsPDF } = await import("https://cdn.jsdelivr.net/npm/jspdf@4.2.1/+esm");
+  const pdf = new jsPDF({ unit: "mm", format: "a4" });
+  const larguras = [23, 43, 18, 43, 25, 26];
+  const colunas = ["Data", "Descrição", "Tipo", "Pagamento", "Categoria", "Valor"];
+  let y;
+  function linhaTopo() {
+    pdf.setFont("helvetica", "bold").setFontSize(17).setTextColor(20, 44, 42);
+    pdf.text("Meu Caixa · Relatório", 15, 17);
+    pdf.setFont("helvetica", "normal").setFontSize(9).setTextColor(42, 63, 72);
+    const metadados = pdf.splitTextToSize(contexto, 180);
+    pdf.text(metadados, 15, 25);
+    y = 25 + 4 * metadados.length + 3;
+    pdf.text(textoTotais(linhas).replaceAll("•", "|"), 15, y);
+    y += 8;
+    pdf.setFillColor(228, 242, 239).rect(15, y - 4, 180, 7, "F");
+    pdf.setFont("helvetica", "bold");
+    let x = 16;
+    colunas.forEach((coluna, i) => { pdf.text(coluna, x, y); x += larguras[i]; });
+    y += 8;
+    pdf.setFont("helvetica", "normal");
+  }
+  linhaTopo();
+  for (const item of linhas) {
+    const valores = campos(item).slice(0, 6);
+    if (item.quitacao) valores[1] += " (fatura fora dos totais)";
+    const caixinhas = valores.map((valor, i) => pdf.splitTextToSize(String(valor).replaceAll("\u00a0", " ").replaceAll("—", "-"), larguras[i] - 2));
+    const altura = Math.max(...caixinhas.map((texto) => texto.length)) * 4 + 2;
+    if (y + altura > 282) { pdf.addPage(); linhaTopo(); }
+    let x = 16;
+    for (let i = 0; i < larguras.length; i++) {
+      pdf.text(caixinhas[i], x, y);
+      x += larguras[i];
+    }
+    pdf.setDrawColor(225, 232, 233).line(15, y + altura - 4, 195, y + altura - 4);
+    y += altura;
+  }
+  pdf.save("relatorio-meu-caixa.pdf");
+}
