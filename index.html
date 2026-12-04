@@ -8,11 +8,11 @@
 
   <meta name="robots" content="noindex, nofollow">
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="apple-touch-icon" href="./static/d674b3fc9ca8/icone-192.png">
-  <link rel="icon" href="./static/d674b3fc9ca8/icone-192.png">
-  <link rel="stylesheet" href="./static/d674b3fc9ca8/bootstrap.min.css">
-  <link rel="stylesheet" href="./static/d674b3fc9ca8/estilo.css">
-  <link rel="stylesheet" href="./static/d674b3fc9ca8/pages.css">
+  <link rel="apple-touch-icon" href="./static/fac98b88095f/icone-192.png">
+  <link rel="icon" href="./static/fac98b88095f/icone-192.png">
+  <link rel="stylesheet" href="./static/fac98b88095f/bootstrap.min.css">
+  <link rel="stylesheet" href="./static/fac98b88095f/estilo.css">
+  <link rel="stylesheet" href="./static/fac98b88095f/pages.css">
 
 </head>
 <body>
@@ -85,6 +85,9 @@
         <div id="atalhos-favoritos" class="favoritos-rapidos" hidden></div>
       </section>
 
+      <div id="modo-relatorio" class="panel filtro-faturas" hidden><label>Tipo de relatório<select id="relatorio-tipo" class="form-select">
+        <option value="lancamentos">Lançamentos</option><option value="faturas">Faturas</option>
+      </select></label></div>
       <section id="filtros" class="panel filtros-v2" hidden aria-label="Filtros do relatório">
         <div><label for="inicio" class="form-label">De</label><input type="date" id="inicio" class="form-control"></div>
         <div><label for="fim" class="form-label">Até</label><input type="date" id="fim" class="form-control"></div>
@@ -204,15 +207,38 @@
         </details>
       </section>
       <section id="central-faturas" hidden>
-        <div class="summary-cards" id="faturas-totais" aria-label="Totais de faturas">
-          <article class="summary-card"><span class="metric-icon metric-expense"><svg class="icon" aria-hidden="true"><use href="#i-out"></use></svg></span><p>Fechadas a pagar</p><strong id="faturas-fechadas">—</strong></article>
-          <article class="summary-card"><span class="metric-icon metric-balance"><svg class="icon" aria-hidden="true"><use href="#i-wallet"></use></svg></span><p>Limite usado</p><strong id="faturas-usado">—</strong></article>
-          <article class="summary-card"><span class="metric-icon metric-balance"><svg class="icon" aria-hidden="true"><use href="#i-calendar"></use></svg></span><p>Próxima fatura fechada</p><strong id="faturas-proxima">—</strong></article>
+        <div class="panel filtros-centrais">
+          <div><label for="faturas-mes" class="form-label">Mês de vencimento</label><div class="mes-faturas">
+            <button id="faturas-anterior" type="button" class="btn btn-outline-secondary" aria-label="Mês anterior">‹</button>
+            <input id="faturas-mes" type="month" class="form-control" min="1900-01" max="9999-12">
+            <button id="faturas-seguinte" type="button" class="btn btn-outline-secondary" aria-label="Próximo mês">›</button>
+          </div></div>
+          <div><label for="faturas-banco" class="form-label">Banco</label><select id="faturas-banco" class="form-select"></select></div>
+          <div><label for="faturas-filtro" class="form-label">Situação</label><select id="faturas-filtro" class="form-select">
+            <option value="abertas">A pagar</option><option value="fechadas">Fechadas e vencidas</option><option value="quitadas">Quitadas</option><option value="todas">Todas</option>
+          </select></div>
         </div>
-        <div class="panel filtro-faturas"><label>Exibir<select id="faturas-filtro" class="form-select">
-          <option value="fechadas">Fechadas e vencidas a pagar</option><option value="abertas">Todas a pagar</option><option value="quitadas">Faturas quitadas</option>
-        </select></label></div>
-        <div class="banco-grade" id="faturas-bancos"></div>
+        <div class="summary-cards" id="faturas-totais" aria-label="Totais de faturas">
+          <article class="summary-card"><span class="metric-icon metric-expense"><svg class="icon" aria-hidden="true"><use href="#i-out"></use></svg></span><p>A pagar</p><strong id="faturas-a-pagar">—</strong></article>
+          <article class="summary-card"><span class="metric-icon metric-income"><svg class="icon" aria-hidden="true"><use href="#i-in"></use></svg></span><p>Já pago</p><strong id="faturas-pagas">—</strong></article>
+          <article class="summary-card"><span class="metric-icon metric-balance"><svg class="icon" aria-hidden="true"><use href="#i-wallet"></use></svg></span><p>Total das faturas</p><strong id="faturas-total">—</strong></article>
+        </div>
+        <article class="panel painel-faturas">
+          <div class="panel-head"><div><h2>Faturas por banco</h2><p id="faturas-contexto"></p></div>
+            <button id="abrir-relatorio-faturas" type="button" class="btn btn-accent">Abrir relatório</button>
+            <div id="exportar-faturas" class="exportacoes" hidden>
+              <button id="csv-faturas" type="button" class="btn btn-outline-secondary"><svg class="icon" aria-hidden="true"><use href="#i-down"></use></svg> CSV</button>
+              <button id="imprimir-faturas" type="button" class="btn btn-outline-secondary">Imprimir</button>
+              <button id="pdf-faturas" type="button" class="btn btn-accent"><svg class="icon" aria-hidden="true"><use href="#i-down"></use></svg> PDF</button>
+            </div>
+          </div>
+          <div id="grafico-faturas" class="grafico-faturas"></div>
+          <p id="faturas-sem-vencimento" class="muted faturas-nota" hidden></p>
+        </article>
+        <article class="panel painel-faturas">
+          <div class="panel-head"><div><h2>Vencimentos do mês</h2><p id="faturas-contagem"></p></div></div>
+          <div id="faturas-lista" class="conjunto-faturas"></div>
+        </article>
       </section>
       <section id="gestao" class="gestao-grid" hidden>
         <article class="panel"><div class="panel-head"><div><h2>Favoritos</h2><p>Reaproveite a descrição, o banco e o pagamento.</p></div></div><div id="favoritos" class="config-lista"></div></article>
@@ -277,7 +303,7 @@
   </form>
 </dialog>
 <section id="relatorio-impresso" hidden></section>
-<script type="module" src="./static/d674b3fc9ca8/pages.mjs"></script>
+<script type="module" src="./static/fac98b88095f/pages.mjs"></script>
 
 </body>
 </html>
