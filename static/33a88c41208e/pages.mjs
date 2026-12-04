@@ -1,0 +1,907 @@
+import { interpretar, lerValor, meios } from "./frase.mjs";
+import { conectar } from "./conexao.mjs";
+import { animarTela, prepararPaletas, revelarGrafico } from "./aparencia.mjs";
+import { baseDoPeriodo, chaveBanco, contasDisponiveis, montarBancos, posicaoCartao } from "./bancos.mjs";
+import { configurarVoz } from "./voz.mjs";
+import { montarGestao } from "./gestao.mjs";
+import { baixarCSV, baixarPDF, imprimir } from "./relatorios.mjs";
+import {
+  armazenamento, hoje, moeda, dataCurta, tipos, categoriasBase, novoId, ordem, periodos, mesNome,
+  totais, filtrar, agrupar, sugerirCategoria, dataNoMes, parcelasDe, descricaoLinha, detalhesPagamento, baixar
+} from "./recursos.mjs";
+
+const el = (id) => document.getElementById(id);
+const criar = (tag, classe = "", texto = "") => {
+  const item = document.createElement(tag);
+  item.className = classe;
+  item.textContent = texto;
+  return item;
+};
+const requisicao = conectar(el("caixa").dataset);
+const views = {
+  inicio: ["Resumo", "Entradas, despesas e saldo do mês."],
+  lista: ["Lançamentos", "Encontre, edite ou exclua os registros do mês."],
+  revisao: ["Revisão", "Veja os lançamentos aguardando confirmação."],
+  relatorios: ["Relatórios", "Escolha o período e os filtros do relatório."],
+  bancos: ["Bancos", "Acompanhe suas contas, cartões, limites e faturas."],
+  gestao: ["Planejamento", "Favoritos, recorrências, orçamentos e backup."]
+};
+const semCategoria = "(Sem categoria)";
+const configVazia = { versao: 0, favoritos: [], recorrencias: [], cartoes: [], orcamentos: [], bancos: [] };
+let estado = { lancamentos: [], config: configVazia };
+let conectado = false;
+let carregado = false;
+let view = "inicio";
+let editando;
+let carregando;
+let revisaoRemota = "";
+let ultimaResposta = "";
+let gravando = 0;
+let alteracoes = 0;
+let ultimaFalha = 0;
+let falhas = 0;
+let suporteBancos = false;
+let ultimoDiaRenderizado = "";
+let enviando;
+let fila = [];
+let linhasRelatorio = [];
+let contextoRelatorio = "";
+let filaVolatil = false;
+let editorOcupado = false;
+let pendenciaEmDestaque = "";
+const temposDeProgresso = new Map();
+const selecionados = new Set();
+
+function progresso(alvo, valor, texto, { esperando = false, falhou = false } = {}) {
+  const prefixo = "envio-" + alvo;
+  const caixa = el(prefixo);
+  clearTimeout(temposDeProgresso.get(alvo));
+  caixa.hidden = valor == null;
+  if (valor == null) return;
+  caixa.dataset.esperando = esperando;
+  caixa.dataset.falhou = falhou;
+  caixa.dataset.pronto = valor === 100;
+  el(prefixo + "-barra").value = valor;
+  el(prefixo + "-percentual").textContent = valor + "%";
+  el(prefixo + "-status").textContent = texto;
+  if (valor === 100 && alvo === "rapido") {
+    temposDeProgresso.set(alvo, setTimeout(() => { caixa.hidden = true; }, 3500));
+  }
+}
+
+async function api(rota, metodo = "GET", corpo = null) {
+  if (metodo === "GET") return requisicao(rota, metodo, corpo);
+  alteracoes++;
+  gravando++;
+  try { return await requisicao(rota, metodo, corpo); }
+  finally {
+    alteracoes++;
+    gravando--;
+    revisaoRemota = ultimaResposta = "";
+  }
+}
+
+function mensagem(texto = "", erro = false) {
+  el("aviso").textContent = texto;
+  el("aviso").hidden = !texto;
+  el("aviso").classList.toggle("error", erro);
+}
+
+function atualizarConexao() {
+  const legenda = conectado ? "Planilha conectada" : carregado ? "Sem conexão com a planilha" : "Conectando à planilha…";
+  const texto = (el("caixa").dataset.demo === "sim" ? "Prévia · " : "") + legenda +
+    (fila.length ? " · " + fila.length + (filaVolatil ? " aguardando envio nesta aba" : " aguardando sincronização") : "");
+  if (el("conexao").textContent !== texto) el("conexao").textContent = texto;
+  el("conexao").classList.toggle("sync-ok", conectado);
+}
+
+function guardarFila() {
+  filaVolatil = !armazenamento("fila", fila);
+  atualizarConexao();
+  if (filaVolatil && fila.length) mensagem("O navegador bloqueou o armazenamento. Mantenha esta aba aberta até sincronizar.", true);
+}
+
+async function atualizar({ silencioso = false } = {}) {
+  if (carregando) return carregando;
+  if (gravando) return;
+  const versaoLocal = alteracoes;
+  const estavaConectado = conectado;
+  carregando = (async () => {
+    let mudou = !carregado;
+    try {
+      const resposta = await api("estado", "GET", { revisao: revisaoRemota });
+      if (versaoLocal !== alteracoes) return;
+      conectado = true;
+      falhas = 0;
+      if (!resposta.inalterado) {
+        revisaoRemota = resposta.revisao || "";
+        const resumo = revisaoRemota || JSON.stringify(resposta);
+        if (resumo !== ultimaResposta) {
+          ultimaResposta = resumo;
+          suporteBancos = Array.isArray(resposta.config.bancos);
+          estado = { lancamentos: resposta.lancamentos.sort(ordem), config: { ...configVazia, ...resposta.config } };
+          preencherListas();
+          mudou = true;
+        }
+      }
+    } catch (erro) {
+      if (versaoLocal !== alteracoes) return;
+      ultimaFalha = Date.now();
+      falhas++;
+      if (!silencioso || falhas >= 2) conectado = false;
+      if (!silencioso) mensagem(erro.message, true);
+    } finally {
+      carregado = true;
+      atualizarConexao();
+      if (mudou || estavaConectado !== conectado || ultimoDiaRenderizado !== hoje()) renderizar();
+    }
+  })();
+  try { await carregando; } finally { carregando = null; }
+}
+
+function atualizaLinha(linha) {
+  const existe = estado.lancamentos.findIndex((item) => item.id === linha.id);
+  if (existe < 0) estado.lancamentos.push(linha);
+  else estado.lancamentos[existe] = linha;
+  estado.lancamentos.sort(ordem);
+  preencherListas();
+}
+
+async function sincronizar() {
+  if (enviando) return enviando;
+  if (!navigator.onLine || !fila.some((item) => !item.erro)) return;
+  enviando = (async () => {
+    const pendentes = [...fila];
+    try {
+      for (const item of pendentes) {
+        if (item.erro) continue;
+        try {
+          if (item.linha.id === pendenciaEmDestaque) progresso("rapido", 45, "Salvando a pendência na planilha…", { esperando: true });
+          atualizaLinha(await api("lancamentos", "POST", item.linha));
+          fila = fila.filter((outro) => outro.linha.id !== item.linha.id);
+          conectado = true;
+          if (item.linha.id === pendenciaEmDestaque) progresso("rapido", 100, "Salvo na planilha · disponível em Revisão");
+        } catch (erro) {
+          if (erro.conexao) {
+            conectado = false;
+            mensagem("Lançamento salvo no dispositivo e aguardando sincronização.");
+            if (fila.some((outro) => outro.linha.id === pendenciaEmDestaque)) {
+              progresso("rapido", 25, "Salvo no aparelho · aguardando conexão");
+            }
+            break;
+          }
+          item.erro = erro.message;
+          if (item.linha.id === pendenciaEmDestaque) progresso("rapido", 45, erro.message, { falhou: true });
+        }
+        guardarFila();
+      }
+    } finally {
+      atualizarConexao();
+      renderizar();
+    }
+  })();
+  try { await enviando; } finally { enviando = null; }
+}
+
+function guardarPendencia(linha) {
+  pendenciaEmDestaque = linha.id;
+  fila.push({ linha: { ...linha, revisado: false } });
+  guardarFila();
+  progresso("rapido", 25, filaVolatil ? "Pronto para enviar nesta aba" :
+    navigator.onLine ? "Pendência guardada no aparelho" : "Salvo no aparelho · aguardando conexão");
+  renderizar();
+  sincronizar();
+}
+
+function preencher(select, valores, primeiro) {
+  if (!select) return;
+  const antes = select.value;
+  select.replaceChildren(...(primeiro ? [new Option(primeiro, "")] : []),
+    ...valores.map(([valor, rotulo]) => new Option(rotulo, valor)));
+  if ([...select.options].some((item) => item.value === antes)) select.value = antes;
+}
+
+function preencherListas() {
+  const registrados = contasDisponiveis(estado.config).map((item) => item.banco);
+  const bancos = [...new Set(estado.lancamentos.map((item) => item.banco).filter(Boolean).concat(registrados))].sort();
+  const categorias = [...new Set([...categoriasBase, ...estado.lancamentos.map((item) => item.categoria).filter(Boolean)])].sort();
+  preencher(el("filtro-banco"), bancos.map((item) => [item, item]), "Todos");
+  preencher(el("filtro-categoria"), [...categorias, semCategoria].map((item) => [item, item]), "Todas");
+  preencher(el("lote-categoria"), categorias.map((item) => [item, item]), "Manter categoria");
+  el("bancos").replaceChildren(...[...new Set(["Nubank", "Inter", "Itaú", ...bancos])].map((item) => new Option(item, item)));
+  if (!el("editor").open) preencherBancosEditor();
+  el("categorias").replaceChildren(...categorias.map((item) => new Option(item, item)));
+}
+
+const opcaoOutro = "\u0001";
+
+function preencherBancosEditor(valor = "") {
+  const nomes = [...new Set([...el("bancos").options].map((item) => item.value))];
+  const conhecido = nomes.find((nome) => chaveBanco(nome) === chaveBanco(valor));
+  const select = el("banco-selecao");
+  preencher(select, [...nomes.map((nome) => [nome, nome]), [opcaoOutro, "Outro banco…"]], "Selecione um banco");
+  select.value = conhecido || (valor ? opcaoOutro : "");
+  el("banco").value = conhecido ? "" : valor;
+  el("outro-banco").hidden = select.value !== opcaoOutro;
+}
+
+function dialogo(titulo, texto, detalhes = [], acao = "Confirmar") {
+  const dialog = el("confirmacao");
+  el("conf-titulo").textContent = titulo;
+  el("conf-texto").textContent = texto;
+  el("conf-botao").textContent = acao;
+  const lista = el("conf-lista");
+  lista.hidden = !detalhes.length;
+  lista.replaceChildren(...detalhes.map((item) => criar("li", "", item)));
+  dialog.returnValue = "";
+  dialog.showModal();
+  return new Promise((resolve) => dialog.addEventListener("close", () => resolve(dialog.returnValue === "ok"), { once: true }));
+}
+
+function formulario(id, acao) {
+  el(id).addEventListener("submit", async (evento) => {
+    evento.preventDefault();
+    const botao = evento.submitter;
+    if (botao?.disabled) return;
+    if (botao) botao.disabled = true;
+    try { await acao(evento); }
+    catch (erro) { mensagem(erro.message, true); }
+    finally { if (botao) botao.disabled = false; }
+  });
+}
+
+async function atualizaConfig(chave, transformar) {
+  if (!conectado) throw new Error("Conecte à planilha para alterar o planejamento.");
+  if (chave === "bancos" && !suporteBancos) throw new Error("O cadastro de bancos ainda está sendo atualizado. Tente mais tarde.");
+  const config = estado.config;
+  const salva = await api("config", "PUT", { ...config, [chave]: transformar(config[chave]) });
+  if (chave === "bancos" && !Array.isArray(salva.bancos)) throw new Error("O cadastro de bancos ainda está sendo atualizado. Tente mais tarde.");
+  estado.config = { ...configVazia, ...salva };
+  preencherListas();
+  renderizar();
+  mensagem(chave === "bancos" ? "Banco salvo." : "Planejamento atualizado.");
+  await atualizar();
+}
+
+function navegar(nova) {
+  if (!views[nova]) return;
+  if (view !== nova) mensagem();
+  view = nova;
+  document.body.dataset.view = view;
+  const [titulo, subtitulo] = views[view];
+  el("titulo").textContent = titulo;
+  el("subtitulo").textContent = subtitulo;
+  const inicio = view === "inicio";
+  el("captura").hidden = !inicio;
+  el("mes-box").hidden = view === "revisao" || view === "relatorios";
+  el("resumo").hidden = !inicio && view !== "relatorios";
+  el("graficos").hidden = !inicio;
+  el("lista").hidden = !["inicio", "lista", "relatorios"].includes(view);
+  el("busca-box").hidden = view !== "lista";
+  el("ver-lista").hidden = !inicio;
+  el("revisao").hidden = view !== "revisao";
+  el("filtros").hidden = view !== "relatorios";
+  el("relatorio").hidden = view !== "relatorios";
+  el("gestao").hidden = view !== "gestao";
+  el("painel-bancos").hidden = view !== "bancos";
+  for (const item of document.querySelectorAll(".nav-item[data-view]")) {
+    const ativo = item.dataset.view === view;
+    item.classList.toggle("is-active", ativo);
+    if (ativo) item.setAttribute("aria-current", "page");
+    else item.removeAttribute("aria-current");
+  }
+  window.scrollTo(0, 0);
+  renderizar();
+  animarTela();
+  if (inicio) ["grafico-meses", "grafico-gastos"].forEach((id) => revelarGrafico(el(id)));
+}
+
+function filtrosRelatorio() {
+  return { inicio: el("inicio").value, fim: el("fim").value, tipo: el("filtro-tipo").value,
+    meio: el("filtro-meio").value, banco: el("filtro-banco").value, categoria: el("filtro-categoria").value };
+}
+
+function tabela(linhas) {
+  const corpo = el("linhas");
+  const rows = linhas.map((item) => {
+    const row = document.createElement("tr");
+    const descricao = row.insertCell();
+    descricao.append(criar("strong", "", descricaoLinha(item)));
+    if (item.categoria || item.quitacao) {
+      descricao.append(criar("small", "muted", item.quitacao ? "Pagamento de fatura" : item.categoria));
+    }
+    descricao.append(criar("small", "muted meta-movel", dataCurta(item.dia) + " · " + detalhesPagamento(item)));
+    row.insertCell().textContent = dataCurta(item.dia);
+    row.insertCell().textContent = detalhesPagamento(item);
+    const valor = row.insertCell();
+    valor.className = "value-col " + (item.quitacao ? "muted" : item.tipo === "entrada" ? "value-in" : "value-out");
+    valor.textContent = (item.quitacao ? "" : item.tipo === "entrada" ? "+ " : "− ") + moeda(item.centavos);
+    const acao = criar("button", "btn btn-sm btn-outline-secondary", "Editar");
+    acao.type = "button";
+    acao.setAttribute("aria-label", "Editar " + descricaoLinha(item));
+    acao.addEventListener("click", () => editor(item));
+    row.insertCell().append(acao);
+    return row;
+  });
+  corpo.replaceChildren(...rows);
+  el("tabela").hidden = !rows.length;
+  el("lista-vazia").hidden = Boolean(rows.length);
+  el("lista-vazia-ajuda").textContent = carregado && conectado ? "Os lançamentos confirmados do período aparecem aqui." : "Os dados da planilha ainda não foram carregados.";
+}
+
+function listaPendencias() {
+  const pendentes = estado.lancamentos.filter((item) => !item.revisado);
+  const ids = new Set(pendentes.map((item) => item.id));
+  for (const id of selecionados) if (!ids.has(id)) selecionados.delete(id);
+  el("nav-count").hidden = !pendentes.length;
+  el("nav-count").textContent = pendentes.length;
+  if (view !== "revisao") return;
+  el("lote").hidden = !pendentes.length;
+  el("selecionar-todos").checked = Boolean(pendentes.length) && pendentes.every((item) => selecionados.has(item.id));
+  el("pendentes").replaceChildren(...[...pendentes.map((item) => {
+    const row = criar("div", "pending-row");
+    const label = criar("label", "pending-label");
+    const escolha = criar("input");
+    escolha.type = "checkbox";
+    escolha.checked = selecionados.has(item.id);
+    escolha.addEventListener("change", () => {
+      if (escolha.checked) selecionados.add(item.id); else selecionados.delete(item.id);
+      el("selecionar-todos").checked = pendentes.every((linha) => selecionados.has(linha.id));
+    });
+    const texto = criar("span");
+    texto.append(criar("strong", "", descricaoLinha(item)), criar("small", "", [
+      item.centavos ? moeda(item.centavos) : "Sem valor", detalhesPagamento(item), item.categoria
+    ].filter(Boolean).join(" · ")));
+    label.append(escolha, texto);
+    const btn = criar("button", "btn btn-sm btn-outline-secondary", "Revisar");
+    btn.type = "button";
+    btn.addEventListener("click", () => editor(item));
+    row.append(label, btn);
+    return row;
+  }), ...fila.map((item) => {
+    const row = criar("div", "pending-row");
+    const texto = criar("div");
+    texto.append(criar("strong", "", descricaoLinha(item.linha)), criar("small", "", item.erro || "Aguardando envio à planilha"));
+    const btn = criar("button", "btn btn-sm btn-outline-secondary", "Descartar rascunho");
+    btn.type = "button";
+    btn.addEventListener("click", async () => {
+      if (!await dialogo("Descartar rascunho?", descricaoLinha(item.linha))) return;
+      if (enviando) {
+        await enviando;
+        if (!fila.includes(item)) {
+          mensagem("O rascunho foi sincronizado. Ele já pode ser revisado ou excluído.");
+          return;
+        }
+      }
+      fila = fila.filter((outro) => outro !== item);
+      if (item.linha.id === pendenciaEmDestaque) {
+        pendenciaEmDestaque = "";
+        progresso("rapido", null);
+      }
+      guardarFila();
+      renderizar();
+    });
+    row.append(texto, btn);
+    return row;
+  })], ...(!pendentes.length && !fila.length
+    ? [criar("p", "pending-empty", "Nenhum lançamento aguardando revisão.")] : []));
+}
+
+function rotuloGrupo(campo, chave) {
+  return campo === "meio" ? meios[chave] || chave : campo === "mes" ? mesNome(chave, true) : chave;
+}
+
+function renderizarGraficos(mes, linhasMes) {
+  const contas = contasDisponiveis(estado.config);
+  const grupos = [];
+  for (let i = -5; i <= 0; i++) {
+    const periodo = periodos(mes, i);
+    const linhas = filtrar(estado.lancamentos, periodoSemChave(periodo));
+    const soma = totais(linhas);
+    soma.saldo += baseDoPeriodo(contas, estado.lancamentos, periodo.inicio, periodo.fim);
+    grupos.push({ ...periodo, ...soma, quantidade: linhas.filter((item) => !item.quitacao).length });
+  }
+  const mostrarSaldo = el("grafico-metrica").value === "saldo";
+  const mensal = el("grafico-meses");
+  const assinaturaMensal = JSON.stringify([mostrarSaldo, grupos]);
+  if (mensal.dataset.dados !== assinaturaMensal) {
+    mensal.dataset.dados = assinaturaMensal;
+    el("legenda-meses").replaceChildren(...(mostrarSaldo
+      ? [criar("span", "value-in", "● Saldo positivo"), criar("span", "value-out", "● Saldo negativo")]
+      : [criar("span", "value-in", "● Entradas"), criar("span", "value-out", "● Despesas")]));
+    const max = Math.max(1, ...grupos.flatMap((item) => mostrarSaldo ? [Math.abs(item.saldo)] : [item.entrada, item.despesa]));
+    mensal.replaceChildren(...(grupos.some((item) => item.quantidade || (mostrarSaldo && item.saldo)) ? grupos.map((item, indice) => {
+      const botao = criar("button", "mes-barras");
+      botao.type = "button";
+      botao.style.setProperty("--ordem", indice);
+      botao.title = mostrarSaldo ? "Saldo " + moeda(item.saldo)
+        : "Entradas " + moeda(item.entrada) + " · Despesas " + moeda(item.despesa);
+      botao.setAttribute("aria-label", mesNome(item.mes, true) + " · " + botao.title);
+      const barras = criar("span", "barras");
+      for (const [tipo, valor] of mostrarSaldo ? [[item.saldo < 0 ? "despesa" : "entrada", Math.abs(item.saldo)]]
+        : [["entrada", item.entrada], ["despesa", item.despesa]]) {
+        const barra = criar("span", "barra " + tipo);
+        barra.style.height = (Math.max(valor ? 4 : 1, valor * 100 / max)) + "%";
+        barras.append(barra);
+      }
+      botao.append(barras, criar("small", "", mesNome(item.mes)));
+      botao.addEventListener("click", () => {
+        el("mes").value = item.mes;
+        el("busca").value = "";
+        navegar("lista");
+      });
+      return botao;
+    }) : [criar("p", "muted", "Ainda não há histórico confirmado para exibir.")]));
+    revelarGrafico(mensal);
+  }
+
+  const campo = el("grafico-grupo").value;
+  const gastos = agrupar(linhasMes.filter((item) => item.tipo === "despesa"), campo).slice(0, 6);
+  const detalhado = el("grafico-gastos");
+  const assinaturaDetalhada = JSON.stringify([mes, campo, gastos]);
+  if (detalhado.dataset.dados === assinaturaDetalhada) return;
+  detalhado.dataset.dados = assinaturaDetalhada;
+  const maior = Math.max(1, ...gastos.map((item) => item.despesa));
+  el("grafico-gastos").replaceChildren(...(gastos.length ? gastos.map((item, indice) => {
+    const botao = criar("button", "grupo-gasto");
+    botao.type = "button";
+    botao.style.setProperty("--ordem", indice);
+    const cab = criar("span", "grupo-topo");
+    cab.append(criar("strong", "", rotuloGrupo(campo, item.chave)), criar("span", "value-out", moeda(item.despesa)));
+    const barra = criar("span", "gasto-barra");
+    const preenchido = criar("span");
+    preenchido.style.width = item.despesa * 100 / maior + "%";
+    barra.append(preenchido);
+    botao.append(cab, barra);
+    botao.addEventListener("click", () => {
+      const periodo = periodos(mes);
+      el("inicio").value = periodo.inicio;
+      el("fim").value = periodo.fim;
+      el("filtro-tipo").value = "despesa";
+      el("filtro-banco").value = "";
+      el("filtro-categoria").value = campo === "categoria" ? item.chave : "";
+      el("filtro-meio").value = campo === "meio" ? item.chave : "";
+      navegar("relatorios");
+    });
+    return botao;
+  }) : [criar("p", "muted", "Nenhuma despesa confirmada neste mês.")]));
+  revelarGrafico(detalhado);
+}
+
+const periodoSemChave = ({ inicio, fim }) => ({ inicio, fim });
+
+function baseRelatorio() {
+  const { inicio, fim, banco, tipo, meio, categoria } = filtrosRelatorio();
+  if (!inicio || !fim || inicio > fim || tipo || meio || categoria) return 0;
+  return baseDoPeriodo(contasDisponiveis(estado.config), estado.lancamentos, inicio, fim, banco);
+}
+
+function renderizarRelatorio() {
+  const selecao = filtrosRelatorio();
+  const { inicio, fim, ...filtros } = selecao;
+  const validos = Boolean(inicio && fim && inicio <= fim);
+  linhasRelatorio = validos ? filtrar(estado.lancamentos, selecao) : [];
+  const textos = Object.entries(filtros).filter(([, valor]) => valor).map(([campo, valor]) =>
+    campo === "tipo" ? tipos[valor] : campo === "meio" ? meios[valor] : valor);
+  contextoRelatorio = validos ? dataCurta(inicio) + " a " + dataCurta(fim) +
+    (textos.length ? " | " + textos.join(" · ") : "") : "Selecione um período válido.";
+  el("relatorio-contexto").textContent = contextoRelatorio;
+  for (const id of ["csv", "pdf", "imprimir"]) el(id).disabled = !validos || !conectado;
+  const campo = el("relatorio-grupo").value;
+  const grupos = agrupar(linhasRelatorio, campo);
+  el("relatorio-grupos").replaceChildren(...(grupos.length ? grupos.map((item) => {
+    const row = criar("div", "report-row resumo-grupo");
+    row.append(criar("strong", "", rotuloGrupo(campo, item.chave)),
+      criar("span", "value-in", "+ " + moeda(item.entrada)), criar("span", "value-out", "− " + moeda(item.despesa)),
+      criar("small", "muted saldo-grupo", "Saldo " + moeda(item.entrada - item.despesa)));
+    return row;
+  }) : [criar("p", "muted", "Nenhum lançamento confirmado para estes filtros.")]));
+}
+
+function renderizar() {
+  const mes = el("mes").value || hoje().slice(0, 7);
+  const linhasMes = filtrar(estado.lancamentos, periodoSemChave(periodos(mes)));
+  if (view === "relatorios") renderizarRelatorio();
+  const soma = totais(view === "relatorios" ? linhasRelatorio : linhasMes);
+  const periodo = periodos(mes);
+  const contas = contasDisponiveis(estado.config);
+  const base = view === "relatorios" ? baseRelatorio() : baseDoPeriodo(contas, estado.lancamentos, periodo.inicio, periodo.fim);
+  el("saldo").textContent = conectado ? moeda(soma.saldo + base) : "—";
+  el("saldo-base").hidden = !conectado || !base;
+  el("saldo-base").textContent = "Base de saldo " + moeda(base);
+  el("entradas").textContent = conectado ? moeda(soma.entrada) : "—";
+  el("despesas").textContent = conectado ? moeda(soma.despesa) : "—";
+  const atual = hoje();
+  ultimoDiaRenderizado = atual;
+  const mesAnterior = periodos(mes, -1);
+  const diaComparacao = Number(atual.slice(-2));
+  const emAndamento = mes === atual.slice(0, 7);
+  const periodoAnterior = { inicio: mesAnterior.inicio, fim: emAndamento ? dataNoMes(mesAnterior.mes, diaComparacao) : mesAnterior.fim };
+  const periodoAtual = { ...periodoSemChave(periodos(mes)) };
+  if (emAndamento) periodoAtual.fim = atual;
+  const anteriores = filtrar(estado.lancamentos, periodoAnterior);
+  el("comparacao").textContent = view === "inicio" && conectado && anteriores.length
+    ? "Variação do fluxo ante " + mesNome(mesAnterior.mes, true) + " · " +
+      moeda(totais(filtrar(estado.lancamentos, periodoAtual)).saldo - totais(anteriores).saldo) +
+      (emAndamento ? " no mesmo intervalo" : "") : "";
+
+  const linhas = view === "relatorios" ? linhasRelatorio : view === "lista"
+    ? filtrar(estado.lancamentos, { ...periodoSemChave(periodos(mes)), busca: el("busca").value }) : linhasMes.slice(0, 6);
+  el("lista-titulo").textContent = view === "relatorios" ? "Lançamentos filtrados" : "Lançamentos do mês";
+  el("contagem").textContent = conectado ? linhas.length + (linhas.length === 1 ? " lançamento" : " lançamentos") : "";
+  tabela(linhas);
+  listaPendencias();
+  if (view === "inicio") renderizarGraficos(mes, linhasMes);
+  if (view === "inicio" || view === "gestao") renderizarGestao(mes, linhasMes);
+  if (view === "bancos") renderizarBancos(mes);
+}
+
+function editor(linha = {}) {
+  const editor = el("editor");
+  if (editor.open) return;
+  editando = { id: novoId(), tipo: "despesa", descricao: "", centavos: 0, dia: hoje(), meio: "",
+    banco: "", categoria: "", frase: "", quitacao: false, ...linha };
+  if (!editando.id) editando.id = novoId();
+  el("editor-titulo").textContent = linha.regra ? "Editar recorrência" : linha.revisado ?
+    "Editar lançamento" : linha.versao ? "Revisar lançamento" : "Novo lançamento";
+  for (const id of ["tipo", "descricao", "dia", "meio", "categoria"]) el(id).value = editando[id] || "";
+  preencherBancosEditor(editando.banco);
+  el("valor").value = editando.centavos ? (editando.centavos / 100).toFixed(2).replace(".", ",") : "";
+  el("quitacao").checked = editando.quitacao;
+  el("parcelas").value = 1;
+  el("excluir").hidden = !linha.versao;
+  el("rascunho").hidden = Boolean(linha.revisado || linha.regra);
+  el("favoritar").hidden = Boolean(linha.regra);
+  el("confirmar").hidden = Boolean(linha.regra);
+  el("recorrente").textContent = linha.regra ? "Salvar recorrência" : "Repetir mensalmente";
+  el("confirmar").textContent = linha.revisado ? "Salvar alterações" : "Confirmar";
+  el("frase-original").textContent = editando.frase;
+  el("frase-original").hidden = !editando.frase;
+  progresso("editor", null);
+  erroEditor();
+  adaptarEditor();
+  editor.showModal();
+}
+
+function adaptarEditor() {
+  if (!editando) return;
+  const despesa = el("tipo").value === "despesa";
+  const credito = el("meio").value === "credito";
+  const conta = contasDisponiveis(estado.config).find((item) => chaveBanco(item.banco) === chaveBanco(bancoEditor()));
+  const aviso = el("aviso-banco");
+  aviso.hidden = !credito || !conta;
+  aviso.textContent = conta?.credito ? "Compras confirmadas entram na fatura e usam o limite deste cartão."
+    : "Este banco está cadastrado sem cartão de crédito.";
+  el("quitacao-box").hidden = !despesa || Boolean(editando.regra);
+  if (!despesa) el("quitacao").checked = false;
+  const alvo = el("fatura-alvo");
+  alvo.hidden = !el("quitacao").checked || !editando.faturaAlvo || chaveBanco(bancoEditor()) !== chaveBanco(editando.banco);
+  alvo.textContent = editando.faturaAlvo === "abertura" ? "Pagamento do limite usado ao começar" :
+    editando.faturaAlvo ? "Pagamento da fatura que fecha em " + mesNome(editando.faturaAlvo, true) : "";
+  el("parcelas-box").hidden = !despesa || Boolean(editando.revisado || editando.regra || editando.grupo ||
+    el("quitacao").checked || el("meio").value !== "credito");
+  if (el("parcelas-box").hidden) el("parcelas").value = 1;
+}
+
+function bancoEditor() {
+  const escolha = el("banco-selecao").value;
+  return escolha === opcaoOutro ? el("banco").value.trim() : escolha;
+}
+
+function erroEditor(texto = "") {
+  el("editor-erro").textContent = texto;
+  el("editor-erro").hidden = !texto;
+}
+
+function lerEditor(revisado = false, modelo = false) {
+  const textoValor = el("valor").value.trim();
+  const centavos = textoValor ? lerValor(textoValor) : 0;
+  const item = { ...editando, descricao: el("descricao").value.trim(), centavos, dia: el("dia").value,
+    tipo: el("tipo").value, meio: el("meio").value, banco: bancoEditor(),
+    categoria: el("categoria").value.trim(), quitacao: el("quitacao").checked, revisado };
+  if (!item.quitacao || chaveBanco(item.banco) !== chaveBanco(editando.banco)) item.faturaAlvo = "";
+  if (!item.descricao || !item.dia || centavos === null) throw new Error("Confira a descrição, a data e o valor.");
+  if (revisado && (!centavos || !item.meio)) throw new Error("Informe um valor maior que zero e a forma de pagamento.");
+  if (revisado && ["credito", "debito"].includes(item.meio) && !item.banco) throw new Error("Informe o banco ou cartão.");
+  if (revisado && item.quitacao && !item.banco) throw new Error("Selecione o banco da fatura.");
+  const compraNova = !editando.revisado || editando.meio !== item.meio || chaveBanco(editando.banco) !== chaveBanco(item.banco);
+  if (revisado && compraNova && !item.quitacao && item.meio === "credito" && contaSemCartao(item)) {
+    throw new Error("Cadastre o cartão de crédito desse banco ou escolha outra forma de pagamento.");
+  }
+  if (modelo) { item.quitacao = false; item.faturaAlvo = ""; }
+  return item;
+}
+
+function contaSemCartao(item) {
+  const conta = contasDisponiveis(estado.config).find((banco) => chaveBanco(banco.banco) === chaveBanco(item.banco));
+  return conta?.credito === false;
+}
+
+function acaoEditor(acao) {
+  return async () => {
+    if (editorOcupado) return;
+    editorOcupado = true;
+    erroEditor();
+    progresso("editor", null);
+    const campos = [...el("editor-form").querySelectorAll("button,input,select")].filter((item) => !item.disabled);
+    campos.forEach((item) => { item.disabled = true; });
+    try { await acao(); }
+    catch (erro) {
+      erroEditor(erro.message);
+      if (!el("envio-editor").hidden) progresso("editor", el("envio-editor-barra").value, "Envio interrompido", { falhou: true });
+    }
+    finally {
+      editorOcupado = false;
+      campos.forEach((item) => { item.disabled = false; });
+    }
+  };
+}
+
+async function salvar(revisado) {
+  progresso("editor", 0, "Conferindo os dados…");
+  const item = lerEditor(revisado);
+  if (!revisado && !item.versao) {
+    guardarPendencia(item);
+    el("editor").close();
+    if (!filaVolatil) mensagem(conectado ? "Pendência na fila de sincronização." : "Pendência aguardando a conexão.");
+    return;
+  }
+  if (!conectado) throw new Error("Conecte à planilha para confirmar ou editar.");
+  if (item.faturaAlvo) {
+    const conta = contasDisponiveis(estado.config).find((banco) => chaveBanco(banco.banco) === chaveBanco(item.banco));
+    const linhas = estado.lancamentos.filter((linha) => linha.id !== item.id);
+    const aberto = conta?.credito && posicaoCartao(conta, linhas, item.dia).faturas
+      .find((fatura) => fatura.chave === item.faturaAlvo)?.aberto;
+    if (!aberto || item.centavos > aberto) throw new Error("Confira a data e o saldo em aberto desta fatura antes de registrar o pagamento.");
+  }
+  const parcelas = !el("parcelas-box").hidden ? Number(el("parcelas").value) : 1;
+  if (!Number.isInteger(parcelas) || parcelas < 1 || parcelas > 48 || (parcelas > 1 && item.centavos < parcelas)) {
+    throw new Error("Informe de 1 a 48 parcelas de pelo menos um centavo.");
+  }
+  const compras = revisado && parcelas > 1 ? await parcelasDe(item, parcelas) : null;
+  progresso("editor", 45, "Aguardando resposta da planilha…", { esperando: true });
+  if (compras) {
+    if (item.versao) {
+      const salvo = await api("parcelar/" + item.id, "POST", { versao: item.versao, linhas: compras });
+      atualizaLinha(salvo);
+    } else await api("lote", "POST", { linhas: compras });
+    for (const compra of item.versao ? compras.slice(1) : compras) {
+      if (!estado.lancamentos.some((linha) => linha.id === compra.id)) atualizaLinha({ ...compra, versao: 1 });
+    }
+  } else {
+    atualizaLinha(await api(item.versao ? "lancamentos/" + item.id : "lancamentos", item.versao ? "PUT" : "POST", item));
+  }
+  renderizar();
+  progresso("editor", 100, "Salvo na planilha");
+  await new Promise((concluir) => setTimeout(concluir, 330));
+  el("editor").close();
+  mensagem(item.quitacao && revisado ? "Pagamento registrado. Limite atualizado." :
+    revisado ? "Lançamento confirmado." : "Pendência atualizada.");
+}
+
+async function excluir() {
+  const item = editando;
+  if (!conectado) throw new Error("Conecte à planilha para excluir.");
+  const titulo = descricaoLinha(item);
+  if (!await dialogo("Excluir lançamento?", titulo + " · " + moeda(item.centavos) +
+    " · " + dataCurta(item.dia) + ". Esta ação remove o registro da planilha.", [], "Excluir")) return;
+  await api("lancamentos/" + item.id, "DELETE", { versao: item.versao });
+  estado.lancamentos = estado.lancamentos.filter((linha) => linha.id !== item.id);
+  el("editor").close();
+  renderizar();
+  mensagem("Lançamento excluído.");
+}
+
+async function revisarLote() {
+  const escolhidos = estado.lancamentos.filter((item) => !item.revisado && selecionados.has(item.id));
+  if (!escolhidos.length) throw new Error("Selecione os lançamentos que deseja revisar.");
+  if (!conectado) throw new Error("Conecte à planilha para revisar.");
+  const categoria = el("lote-categoria").value;
+  const meio = el("lote-meio").value;
+  const novas = escolhidos.map((item) => ({ ...item, categoria: categoria || item.categoria || "",
+    meio: meio || item.meio, revisado: true }));
+  if (novas.some((item) => item.faturaAlvo)) {
+    throw new Error("Revise os pagamentos de fatura individualmente para conferir o saldo em aberto.");
+  }
+  const incompletas = novas.filter((item) => !item.descricao || !item.centavos || !item.meio ||
+    ((item.quitacao || ["credito", "debito"].includes(item.meio)) && !item.banco));
+  if (incompletas.length) {
+    throw new Error("Complete a descrição, o valor ou o pagamento em " +
+      incompletas.slice(0, 3).map(descricaoLinha).join(", ") + " antes de confirmar em lote.");
+  }
+  if (novas.some((item) => !item.quitacao && item.meio === "credito" && contaSemCartao(item))) {
+    throw new Error("Há compras no crédito em um banco sem cartão cadastrado. Revise a forma de pagamento.");
+  }
+  const detalhes = novas.map((item) => descricaoLinha(item) + " · " + moeda(item.centavos) + " · " + detalhesPagamento(item));
+  if (!await dialogo("Confirmar lançamentos em lote?", escolhidos.length + " registros entrarão no saldo e nos relatórios.",
+    detalhes, "Confirmar selecionados")) return;
+  let feitos = 0;
+  try {
+    for (const item of novas) {
+      atualizaLinha(await api("lancamentos/" + item.id, "PUT", item));
+      selecionados.delete(item.id);
+      feitos++;
+    }
+    mensagem(feitos + " lançamentos confirmados.");
+  } catch (erro) {
+    mensagem(feitos + " confirmados. " + erro.message, true);
+  } finally { await atualizar({ silencioso: true }); }
+}
+
+async function favoritar() {
+  const { descricao, tipo, meio, banco, categoria } = lerEditor(false, true);
+  const item = { id: novoId(), descricao, tipo, meio, banco, categoria, centavos: 0 };
+  await atualizaConfig("favoritos", (itens) => [...itens, item]);
+  el("editor").close();
+}
+
+async function recorrente() {
+  const { descricao, tipo, meio, banco, categoria, dia, centavos } = lerEditor(false, true);
+  if (!centavos) throw new Error("Informe o valor que deve se repetir.");
+  const anterior = estado.config.recorrencias.find((item) => item.id === editando.regra);
+  const regra = { id: anterior?.id || novoId(), descricao, tipo, meio, banco, categoria, centavos, proxima: dia,
+    diaMes: anterior?.proxima === dia ? anterior.diaMes : Number(dia.slice(-2)), ativa: anterior ? anterior.ativa : true };
+  if (!anterior && !await dialogo("Criar recorrência mensal?", descricao + " · " + moeda(centavos) + " · primeira data " + dataCurta(dia))) return;
+  await atualizaConfig("recorrencias", (itens) => [...itens.filter((item) => item.id !== regra.id), regra]);
+  el("editor").close();
+}
+
+async function restaurar(arquivo) {
+  if (!arquivo) return;
+  if (!conectado) throw new Error("Conecte à planilha para restaurar.");
+  if (arquivo.size > 15000000) throw new Error("O arquivo de backup excede o limite de 15 MB.");
+  const pacote = JSON.parse(await arquivo.text());
+  const idValido = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+  if (pacote.formato !== "meu-caixa" || pacote.versao !== 1 || !Array.isArray(pacote.lancamentos) ||
+      pacote.lancamentos.some((item) => !item || !idValido.test(item.id) || !item.dia || !tipos[item.tipo])) {
+    throw new Error("Escolha um backup JSON exportado pelo Meu Caixa.");
+  }
+  const atuais = new Set(estado.lancamentos.map((item) => item.id));
+  const itens = pacote.lancamentos.filter((item) => {
+    if (atuais.has(item.id)) return false;
+    atuais.add(item.id);
+    return true;
+  });
+  if (!itens.length) { mensagem("Todos os registros do arquivo já estão na planilha."); return; }
+  if (!await dialogo("Restaurar backup?", itens.length + " registros novos · " +
+      (pacote.lancamentos.length - itens.length) + " repetidos. Os existentes serão preservados.",
+    itens.slice(0, 8).map((item) => descricaoLinha(item) + " · " + dataCurta(item.dia)), "Importar")) return;
+  let quantidade = 0;
+  for (let i = 0; i < itens.length; i += 50) {
+    try {
+      const resposta = await api("lote", "POST", { linhas: itens.slice(i, i + 50) });
+      quantidade += resposta.inseridos;
+    } catch (erro) {
+      await atualizar({ silencioso: true });
+      throw new Error(quantidade + " registros importados. " + erro.message);
+    }
+  }
+  await atualizar();
+  mensagem(quantidade + " registros restaurados.");
+}
+
+function registrar(texto) {
+  const frase = texto.trim().slice(0, 300);
+  if (!frase) return;
+  const bancos = [...el("bancos").options].map((item) => item.value);
+  const item = interpretar(frase, bancos, hoje());
+  item.categoria = sugerirCategoria(item.descricao, estado.lancamentos);
+  guardarPendencia({ ...item, id: novoId() });
+  el("frase").value = "";
+  if (!filaVolatil) mensagem(conectado ? "Lançamento na fila de sincronização." : "Lançamento aguardando envio.");
+}
+
+function setTema() {
+  const selecao = el("tema").value;
+  const escuro = selecao === "escuro" || (selecao === "sistema" && matchMedia("(prefers-color-scheme: dark)").matches);
+  document.documentElement.dataset.tema = escuro ? "escuro" : "claro";
+  document.documentElement.setAttribute("data-bs-theme", escuro ? "dark" : "light");
+  armazenamento("tema", selecao);
+}
+
+const dependenciasGestao = {
+  el, criar, estado: () => estado, dialogo, mensagem, atualizaConfig, editar: editor, formulario, hoje, lerValor
+};
+const renderizarGestao = montarGestao(dependenciasGestao);
+const renderizarBancos = montarBancos(dependenciasGestao);
+prepararPaletas(el("menu-paleta"), el("paletas"));
+for (const id of ["filtro-meio", "lote-meio", "meio"]) {
+  preencher(el(id), Object.entries(meios), id === "meio" ? "Selecione" : id === "lote-meio" ? "Manter pagamento" : "Todos");
+}
+preencher(el("tipo"), [["despesa", "Despesa"], ["entrada", "Entrada"]]);
+preencher(el("filtro-tipo"), Object.entries(tipos), "Todos");
+preencherListas();
+el("mes").value = hoje().slice(0, 7);
+const periodoInicial = periodos(el("mes").value);
+el("inicio").value = periodoInicial.inicio;
+el("fim").value = periodoInicial.fim;
+fila = armazenamento("fila") || [];
+el("tema").value = armazenamento("tema") || "sistema";
+el("tema").addEventListener("change", setTema);
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", setTema);
+setTema();
+
+for (const id of ["mes", "inicio", "fim", "grafico-grupo", "grafico-metrica", "relatorio-grupo",
+  "filtro-tipo", "filtro-meio", "filtro-banco", "filtro-categoria"]) el(id).addEventListener("change", renderizar);
+el("busca").addEventListener("input", renderizar);
+document.querySelectorAll("[data-view]").forEach((item) => item.addEventListener("click", () => navegar(item.dataset.view)));
+el("novo").addEventListener("click", () => editor());
+el("fechar").addEventListener("click", () => el("editor").close());
+el("editor").addEventListener("cancel", (evento) => { if (editorOcupado) evento.preventDefault(); });
+for (const id of ["meio", "tipo", "quitacao", "banco"]) el(id).addEventListener("change", adaptarEditor);
+el("banco-selecao").addEventListener("change", () => {
+  el("outro-banco").hidden = el("banco-selecao").value !== opcaoOutro;
+  if (!el("outro-banco").hidden) el("banco").focus();
+  adaptarEditor();
+});
+el("descricao").addEventListener("change", () => {
+  if (!el("categoria").value) el("categoria").value = sugerirCategoria(el("descricao").value, estado.lancamentos);
+});
+formulario("frase-form", () => registrar(el("frase").value));
+el("editor-form").addEventListener("submit", (evento) => { evento.preventDefault(); acaoEditor(() => salvar(true))(); });
+el("rascunho").addEventListener("click", acaoEditor(() => salvar(false)));
+el("excluir").addEventListener("click", acaoEditor(excluir));
+el("favoritar").addEventListener("click", acaoEditor(favoritar));
+el("recorrente").addEventListener("click", acaoEditor(recorrente));
+formulario("lote", revisarLote);
+el("selecionar-todos").addEventListener("change", () => {
+  selecionados.clear();
+  if (el("selecionar-todos").checked) estado.lancamentos.filter((item) => !item.revisado).forEach((item) => selecionados.add(item.id));
+  listaPendencias();
+});
+el("csv").addEventListener("click", () => baixarCSV(linhasRelatorio, baseRelatorio()));
+el("imprimir").addEventListener("click", () => imprimir(linhasRelatorio, contextoRelatorio, el("relatorio-impresso"), baseRelatorio()));
+el("pdf").addEventListener("click", async (evento) => {
+  const botao = evento.currentTarget;
+  botao.disabled = true;
+  try { await baixarPDF(linhasRelatorio, contextoRelatorio, baseRelatorio()); }
+  catch { mensagem("O gerador de PDF não carregou. Tente novamente ou use Imprimir.", true); }
+  finally { botao.disabled = false; }
+});
+el("backup").addEventListener("click", () => {
+  if (!conectado) { mensagem("Conecte à planilha para gerar o backup.", true); return; }
+  const ids = new Set(estado.lancamentos.map((item) => item.id));
+  const lancamentos = [...estado.lancamentos, ...fila.map((item) => item.linha).filter((item) => !ids.has(item.id))];
+  baixar("meu-caixa-" + hoje() + ".json", JSON.stringify({
+    formato: "meu-caixa", versao: 1, data: new Date().toISOString(), lancamentos
+  }, null, 2), "application/json");
+});
+el("restaurar").addEventListener("change", async (evento) => {
+  const campo = evento.target;
+  try { await restaurar(campo.files[0]); }
+  catch (erro) { mensagem(erro.message, true); }
+  finally { campo.value = ""; }
+});
+el("atalho").addEventListener("click", async () => {
+  const endereco = new URL("./", location.href).href + "#frase=";
+  try {
+    await navigator.clipboard.writeText(endereco);
+    mensagem("Endereço copiado. No Atalhos, adicione o texto ditado e codificado ao final do endereço.");
+  } catch { mensagem(endereco); }
+});
+window.addEventListener("online", async () => { await atualizar(); await sincronizar(); });
+window.addEventListener("offline", () => { conectado = false; atualizarConexao(); renderizar(); });
+document.addEventListener("visibilitychange", async () => {
+  if (document.hidden || !navigator.onLine) return;
+  await atualizar({ silencioso: true });
+  await sincronizar();
+});
+setInterval(async () => {
+  if (document.hidden || !navigator.onLine || gravando || enviando || carregando) return;
+  if (Date.now() - ultimaFalha < Math.min(60000, 2000 * 2 ** falhas)) return;
+  await atualizar({ silencioso: true });
+  if (conectado) await sincronizar();
+}, 2000);
+configurarVoz({ botao: el("microfone"), cancelar: el("voz-cancelar"), status: el("voz-status"), receber: (texto) => {
+  el("frase").value = texto.slice(0, 300);
+  el("frase").focus();
+} });
+const fraseAtalho = new URLSearchParams(location.hash.slice(1)).get("frase");
+if (fraseAtalho) {
+  el("frase").value = fraseAtalho.slice(0, 300);
+  history.replaceState(null, "", location.pathname + location.search);
+}
+navegar("inicio");
+await atualizar();
+await sincronizar();
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});

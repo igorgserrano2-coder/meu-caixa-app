@@ -8,11 +8,11 @@
 
   <meta name="robots" content="noindex, nofollow">
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="apple-touch-icon" href="./static/a59f2ba018d1/icone-192.png">
-  <link rel="icon" href="./static/a59f2ba018d1/icone-192.png">
-  <link rel="stylesheet" href="./static/a59f2ba018d1/bootstrap.min.css">
-  <link rel="stylesheet" href="./static/a59f2ba018d1/estilo.css">
-  <link rel="stylesheet" href="./static/a59f2ba018d1/pages.css">
+  <link rel="apple-touch-icon" href="./static/33a88c41208e/icone-192.png">
+  <link rel="icon" href="./static/33a88c41208e/icone-192.png">
+  <link rel="stylesheet" href="./static/33a88c41208e/bootstrap.min.css">
+  <link rel="stylesheet" href="./static/33a88c41208e/estilo.css">
+  <link rel="stylesheet" href="./static/33a88c41208e/pages.css">
 
 </head>
 <body>
@@ -66,6 +66,10 @@
       </div>
       <div id="conexao" class="sync" aria-live="polite">Conectando à planilha…</div>
       <div id="aviso" class="notice" role="status" hidden></div>
+      <div id="envio-rapido" class="progresso-envio" hidden>
+        <div><span id="envio-rapido-status" role="status"></span><strong id="envio-rapido-percentual" aria-hidden="true"></strong></div>
+        <progress id="envio-rapido-barra" max="100" value="0" aria-labelledby="envio-rapido-status"></progress>
+      </div>
       <section class="capture" id="captura">
         <div class="capture-copy"><span class="capture-icon"><svg class="icon" aria-hidden="true"><use href="#i-mic"></use></svg></span><h2>Lançamento rápido</h2><p>Grave ou digite. Confira antes de confirmar.</p></div>
         <form id="frase-form" class="quick-form">
@@ -152,9 +156,16 @@
             <label class="conta-credito"><input id="conta-credito" type="checkbox"> Tem cartão de crédito</label>
             <fieldset id="conta-cartao" class="config-form conta-cartao" hidden>
               <legend>Cartão de crédito</legend>
-              <label>Limite (R$)<input id="conta-limite" class="form-control" inputmode="decimal" maxlength="17" placeholder="0,00"></label>
+              <label>Limite total (R$)<input id="conta-limite" class="form-control" inputmode="decimal" maxlength="17" placeholder="0,00"></label>
               <label>Dia do fechamento<input id="conta-fechamento" class="form-control" type="number" min="1" max="31"></label>
               <label>Dia do vencimento<input id="conta-vencimento" class="form-control" type="number" min="1" max="31"></label>
+              <label>Limite já usado ao começar (R$)<input id="conta-usado" class="form-control" inputmode="decimal" maxlength="17" placeholder="Opcional"></label>
+              <label>Data do limite já usado<input id="conta-credito-data" class="form-control" type="date" min="1900-01-01"></label>
+              <p class="muted explicacao-cartao">Se informar o limite já usado, use o valor antes das compras da data escolhida. Compras anteriores já estão incluídas nesse valor.</p>
+              <dl class="banco-metricas previa-cartao">
+                <div><dt>Usado agora</dt><dd id="conta-previa-usado">—</dd></div>
+                <div><dt>Disponível agora</dt><dd id="conta-previa-disponivel">—</dd></div>
+              </dl>
             </fieldset>
             <div class="banco-acoes"><button class="btn btn-accent" type="submit">Salvar banco</button><button id="conta-cancelar" class="btn btn-outline-secondary" type="button" hidden>Cancelar edição</button></div>
             <p id="conta-erro" class="text-danger" role="alert" hidden></p>
@@ -202,7 +213,12 @@
       <label id="parcelas-box" hidden>Parcelas<input id="parcelas" type="number" min="1" max="48" class="form-control" value="1"></label>
       <label class="full" id="quitacao-box"><input type="checkbox" id="quitacao"> É pagamento de fatura</label>
     </div>
+    <p id="fatura-alvo" class="original" hidden></p>
     <p class="text-danger" id="editor-erro" role="alert" hidden></p>
+    <div id="envio-editor" class="progresso-envio" hidden>
+      <div><span id="envio-editor-status" role="status"></span><strong id="envio-editor-percentual" aria-hidden="true"></strong></div>
+      <progress id="envio-editor-barra" max="100" value="0" aria-labelledby="envio-editor-status"></progress>
+    </div>
     <div class="dialog-actions">
       <button class="btn btn-outline-danger" id="excluir" type="button" hidden>Excluir</button>
       <button class="btn btn-outline-secondary" id="favoritar" type="button">Favoritar</button>
@@ -220,7 +236,7 @@
   </form>
 </dialog>
 <section id="relatorio-impresso" hidden></section>
-<script type="module" src="./static/a59f2ba018d1/pages.mjs"></script>
+<script type="module" src="./static/33a88c41208e/pages.mjs"></script>
 
 </body>
 </html>
