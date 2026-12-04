@@ -1,6 +1,6 @@
 const PREFIXO = "meu-caixa-paginas:";
-const CACHE = PREFIXO + "b5186000d39b";
-const ARQUIVOS = ["./static/7445f23b9948/bootstrap.min.css", "./static/7445f23b9948/bootstrap-LICENSE.txt", "./static/7445f23b9948/estilo.css", "./static/7445f23b9948/pages.css", "./static/7445f23b9948/pages.mjs", "./static/7445f23b9948/aparencia.mjs", "./static/7445f23b9948/bancos.mjs", "./static/7445f23b9948/conexao.mjs", "./static/7445f23b9948/cores-banco.mjs", "./static/7445f23b9948/frase.mjs", "./static/7445f23b9948/gestao.mjs", "./static/7445f23b9948/recursos.mjs", "./static/7445f23b9948/relatorios.mjs", "./static/7445f23b9948/voz.mjs", "./static/7445f23b9948/transcrever.worker.mjs", "./static/7445f23b9948/icone-192.png", "./static/7445f23b9948/icone-512.png", "./index.html", "./manifest.webmanifest"];
+const CACHE = PREFIXO + "886afe64ecb3";
+const ARQUIVOS = ["./static/d674b3fc9ca8/bootstrap.min.css", "./static/d674b3fc9ca8/bootstrap-LICENSE.txt", "./static/d674b3fc9ca8/estilo.css", "./static/d674b3fc9ca8/pages.css", "./static/d674b3fc9ca8/pages.mjs", "./static/d674b3fc9ca8/aparencia.mjs", "./static/d674b3fc9ca8/bancos.mjs", "./static/d674b3fc9ca8/conexao.mjs", "./static/d674b3fc9ca8/cores-banco.mjs", "./static/d674b3fc9ca8/frase.mjs", "./static/d674b3fc9ca8/gestao.mjs", "./static/d674b3fc9ca8/recursos.mjs", "./static/d674b3fc9ca8/relatorios.mjs", "./static/d674b3fc9ca8/voz.mjs", "./static/d674b3fc9ca8/transcrever.worker.mjs", "./static/d674b3fc9ca8/icone-192.png", "./static/d674b3fc9ca8/icone-512.png", "./index.html", "./manifest.webmanifest"];
 const escopo = new URL(self.registration.scope);
 const arquivosCacheados = new Set(ARQUIVOS.map((path) => new URL(path, escopo).href));
 
