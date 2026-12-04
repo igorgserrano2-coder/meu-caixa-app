@@ -1,5 +1,5 @@
 const PREFIXO = "meu-caixa-paginas:";
-const CACHE = PREFIXO + "684714de1f3b";
+const CACHE = PREFIXO + "1b2acc24a659";
 const ARQUIVOS = ["./static/bootstrap.min.css", "./static/bootstrap-LICENSE.txt", "./static/estilo.css", "./static/pages.css", "./static/pages.mjs", "./static/conexao.mjs", "./static/frase.mjs", "./static/gestao.mjs", "./static/recursos.mjs", "./static/relatorios.mjs", "./static/voz.mjs", "./static/transcrever.worker.mjs", "./static/icone-192.png", "./static/icone-512.png", "./index.html", "./manifest.webmanifest"];
 const escopo = new URL(self.registration.scope);
 const arquivosCacheados = new Set(ARQUIVOS.map((path) => new URL(path, escopo).href));

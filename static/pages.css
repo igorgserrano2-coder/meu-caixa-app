@@ -91,8 +91,10 @@ button { touch-action:manipulation; }
 .pending-label { display:flex; gap:9px; align-items:center; }
 .pending-row,.empty,.config-item,.report-row { border-color:var(--line); }
 .entries td,.entries th { border-color:var(--line); color:var(--ink); background:var(--paper); }
+.entries .table-responsive { position:relative; max-width:100%; overflow-x:auto; }
 .entries th { background:var(--field); }
 .entries td small { display:block; }
+.entries td .meta-movel { display:none; }
 .exportacoes { display:flex; flex-wrap:wrap; gap:6px; }
 .relatorio-v2 { margin-bottom:15px; }
 .resumo-grupo { grid-template-columns:minmax(0,1fr) auto auto; }
@@ -135,6 +137,9 @@ button { touch-action:manipulation; }
   .panel-head { flex-wrap:wrap; }
   .capture { margin-bottom:11px; }
   .entries td,.entries th { padding-inline:7px; }
+  .entries tr > :is(:nth-child(2),:nth-child(3)) { display:none; }
+  .entries td:first-child { white-space:normal; overflow-wrap:anywhere; }
+  .entries td .meta-movel { display:block; }
 }
 @media print {
   @page { size:A4; margin:14mm; }

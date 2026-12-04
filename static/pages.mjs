@@ -218,6 +218,7 @@ function tabela(linhas) {
     if (item.categoria || item.quitacao) {
       descricao.append(criar("small", "muted", item.quitacao ? "Pagamento de fatura" : item.categoria));
     }
+    descricao.append(criar("small", "muted meta-movel", dataCurta(item.dia) + " · " + detalhesPagamento(item)));
     row.insertCell().textContent = dataCurta(item.dia);
     row.insertCell().textContent = detalhesPagamento(item);
     const valor = row.insertCell();
