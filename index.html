@@ -8,11 +8,11 @@
 
   <meta name="robots" content="noindex, nofollow">
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="apple-touch-icon" href="./static/a348917f387d/icone-192.png">
-  <link rel="icon" href="./static/a348917f387d/icone-192.png">
-  <link rel="stylesheet" href="./static/a348917f387d/bootstrap.min.css">
-  <link rel="stylesheet" href="./static/a348917f387d/estilo.css">
-  <link rel="stylesheet" href="./static/a348917f387d/pages.css">
+  <link rel="apple-touch-icon" href="./static/9bed59ad7861/icone-192.png">
+  <link rel="icon" href="./static/9bed59ad7861/icone-192.png">
+  <link rel="stylesheet" href="./static/9bed59ad7861/bootstrap.min.css">
+  <link rel="stylesheet" href="./static/9bed59ad7861/estilo.css">
+  <link rel="stylesheet" href="./static/9bed59ad7861/pages.css">
 
 </head>
 <body>
@@ -44,6 +44,7 @@
       <button data-view="revisao" class="nav-item"><svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg> <span>Revisão</span> <b id="nav-count" hidden></b></button>
       <button data-view="relatorios" class="nav-item"><svg class="icon" aria-hidden="true"><use href="#i-chart"></use></svg> <span>Relatórios</span></button>
       <button data-view="bancos" class="nav-item"><svg class="icon" aria-hidden="true"><use href="#i-wallet"></use></svg> <span>Bancos</span></button>
+      <button data-view="faturas" class="nav-item"><svg class="icon" aria-hidden="true"><use href="#i-table"></use></svg> <span>Faturas</span></button>
       <button data-view="gestao" class="nav-item"><svg class="icon" aria-hidden="true"><use href="#i-wallet"></use></svg> <span>Planejamento</span></button>
     </nav>
   </aside>
@@ -93,7 +94,7 @@
       </section>
 
       <section id="resumo" class="summary-cards" aria-label="Totais do período">
-        <article class="summary-card"><span class="metric-icon metric-balance"><svg class="icon" aria-hidden="true"><use href="#i-wallet"></use></svg></span><p>Saldo do período</p><strong id="saldo">—</strong><small id="saldo-base" class="muted" hidden></small></article>
+        <article class="summary-card"><span class="metric-icon metric-balance"><svg class="icon" aria-hidden="true"><use href="#i-wallet"></use></svg></span><p>Saldo do período</p><strong id="saldo">—</strong><small id="saldo-base" class="muted" hidden></small><small id="saldo-anterior" class="muted" hidden></small><small id="saldo-ajuste" class="muted" hidden></small></article>
         <article class="summary-card"><span class="metric-icon metric-income"><svg class="icon" aria-hidden="true"><use href="#i-in"></use></svg></span><p>Entradas</p><strong id="entradas">—</strong></article>
         <article class="summary-card"><span class="metric-icon metric-expense"><svg class="icon" aria-hidden="true"><use href="#i-out"></use></svg></span><p>Despesas</p><strong id="despesas">—</strong></article>
         <p id="comparacao" class="muted comparacao"></p>
@@ -169,7 +170,14 @@
               <label>Dia do vencimento<input id="conta-vencimento" class="form-control" type="number" min="1" max="31"></label>
               <label>Limite já usado ao começar (R$)<input id="conta-usado" class="form-control" inputmode="decimal" maxlength="17" placeholder="Opcional"></label>
               <label>Data do limite já usado<input id="conta-credito-data" class="form-control" type="date" min="1900-01-01"></label>
-              <p class="muted explicacao-cartao">Se informar o limite já usado, use o valor antes das compras da data escolhida. Compras anteriores já estão incluídas nesse valor.</p>
+              <label class="habilitar-faturas"><input id="conta-faturas-mensais" type="checkbox"> Informar faturas mês a mês</label>
+              <div id="conta-distribuicao" class="conta-distribuicao" hidden>
+                <h3>Distribuir limite por fatura</h3>
+                <p class="muted">Informe o mês de vencimento e o valor em aberto no app do banco. Se deixar o limite inicial em branco, vamos somar as faturas. Se informar um total maior, a diferença ficará sem vencimento até você distribuí-la.</p>
+                <div id="conta-faturas"></div>
+                <button type="button" id="conta-adicionar-fatura" class="btn btn-outline-secondary btn-sm"><svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg> Adicionar fatura</button>
+                <p id="conta-total-faturas" class="muted" role="status"></p>
+              </div>
               <dl class="banco-metricas previa-cartao">
                 <div><dt>Usado agora</dt><dd id="conta-previa-usado">—</dd></div>
                 <div><dt>Disponível agora</dt><dd id="conta-previa-disponivel">—</dd></div>
@@ -180,6 +188,22 @@
           </form>
         </article>
         <div class="banco-grade" id="contas"></div>
+        <details id="bancos-excluidos" class="panel bancos-excluidos" hidden>
+          <summary>Bancos excluídos</summary>
+          <p class="muted">Consulte o histórico ou restaure o banco se voltar a usá-lo.</p>
+          <div class="banco-grade" id="contas-excluidas"></div>
+        </details>
+      </section>
+      <section id="central-faturas" hidden>
+        <div class="summary-cards" id="faturas-totais" aria-label="Totais de faturas">
+          <article class="summary-card"><span class="metric-icon metric-expense"><svg class="icon" aria-hidden="true"><use href="#i-out"></use></svg></span><p>Fechadas a pagar</p><strong id="faturas-fechadas">—</strong></article>
+          <article class="summary-card"><span class="metric-icon metric-balance"><svg class="icon" aria-hidden="true"><use href="#i-wallet"></use></svg></span><p>Limite usado</p><strong id="faturas-usado">—</strong></article>
+          <article class="summary-card"><span class="metric-icon metric-balance"><svg class="icon" aria-hidden="true"><use href="#i-calendar"></use></svg></span><p>Próxima fatura fechada</p><strong id="faturas-proxima">—</strong></article>
+        </div>
+        <div class="panel filtro-faturas"><label>Exibir<select id="faturas-filtro" class="form-select">
+          <option value="fechadas">Fechadas e vencidas a pagar</option><option value="abertas">Todas a pagar</option><option value="quitadas">Faturas quitadas</option>
+        </select></label></div>
+        <div class="banco-grade" id="faturas-bancos"></div>
       </section>
       <section id="gestao" class="gestao-grid" hidden>
         <article class="panel"><div class="panel-head"><div><h2>Favoritos</h2><p>Reaproveite a descrição, o banco e o pagamento.</p></div></div><div id="favoritos" class="config-lista"></div></article>
@@ -244,7 +268,7 @@
   </form>
 </dialog>
 <section id="relatorio-impresso" hidden></section>
-<script type="module" src="./static/a348917f387d/pages.mjs"></script>
+<script type="module" src="./static/9bed59ad7861/pages.mjs"></script>
 
 </body>
 </html>

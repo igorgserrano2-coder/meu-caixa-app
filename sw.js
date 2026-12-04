@@ -1,6 +1,6 @@
 const PREFIXO = "meu-caixa-paginas:";
-const CACHE = PREFIXO + "5bbaea48490e";
-const ARQUIVOS = ["./static/a348917f387d/bootstrap.min.css", "./static/a348917f387d/bootstrap-LICENSE.txt", "./static/a348917f387d/estilo.css", "./static/a348917f387d/pages.css", "./static/a348917f387d/pages.mjs", "./static/a348917f387d/aparencia.mjs", "./static/a348917f387d/bancos.mjs", "./static/a348917f387d/conexao.mjs", "./static/a348917f387d/frase.mjs", "./static/a348917f387d/gestao.mjs", "./static/a348917f387d/recursos.mjs", "./static/a348917f387d/relatorios.mjs", "./static/a348917f387d/voz.mjs", "./static/a348917f387d/transcrever.worker.mjs", "./static/a348917f387d/icone-192.png", "./static/a348917f387d/icone-512.png", "./index.html", "./manifest.webmanifest"];
+const CACHE = PREFIXO + "5d34403344d9";
+const ARQUIVOS = ["./static/9bed59ad7861/bootstrap.min.css", "./static/9bed59ad7861/bootstrap-LICENSE.txt", "./static/9bed59ad7861/estilo.css", "./static/9bed59ad7861/pages.css", "./static/9bed59ad7861/pages.mjs", "./static/9bed59ad7861/aparencia.mjs", "./static/9bed59ad7861/bancos.mjs", "./static/9bed59ad7861/conexao.mjs", "./static/9bed59ad7861/frase.mjs", "./static/9bed59ad7861/gestao.mjs", "./static/9bed59ad7861/recursos.mjs", "./static/9bed59ad7861/relatorios.mjs", "./static/9bed59ad7861/voz.mjs", "./static/9bed59ad7861/transcrever.worker.mjs", "./static/9bed59ad7861/icone-192.png", "./static/9bed59ad7861/icone-512.png", "./index.html", "./manifest.webmanifest"];
 const escopo = new URL(self.registration.scope);
 const arquivosCacheados = new Set(ARQUIVOS.map((path) => new URL(path, escopo).href));
 
