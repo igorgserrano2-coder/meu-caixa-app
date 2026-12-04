@@ -8,11 +8,11 @@
 
   <meta name="robots" content="noindex, nofollow">
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="apple-touch-icon" href="./static/ce6a6ebcbc25/icone-192.png">
-  <link rel="icon" href="./static/ce6a6ebcbc25/icone-192.png">
-  <link rel="stylesheet" href="./static/ce6a6ebcbc25/bootstrap.min.css">
-  <link rel="stylesheet" href="./static/ce6a6ebcbc25/estilo.css">
-  <link rel="stylesheet" href="./static/ce6a6ebcbc25/pages.css">
+  <link rel="apple-touch-icon" href="./static/f3cb1276b93d/icone-192.png">
+  <link rel="icon" href="./static/f3cb1276b93d/icone-192.png">
+  <link rel="stylesheet" href="./static/f3cb1276b93d/bootstrap.min.css">
+  <link rel="stylesheet" href="./static/f3cb1276b93d/estilo.css">
+  <link rel="stylesheet" href="./static/f3cb1276b93d/pages.css">
 
 </head>
 <body>
@@ -163,6 +163,13 @@
             <label>Nome do banco<input id="conta-nome" list="bancos" class="form-control" maxlength="80" required></label>
             <label>Saldo inicial (R$)<input id="conta-saldo" class="form-control" inputmode="decimal" maxlength="17" placeholder="0,00" required></label>
             <label>Data do saldo inicial<input id="conta-data" class="form-control" type="date" min="1900-01-01" max="9999-12-31" required></label>
+            <fieldset class="config-form cores-banco">
+              <legend>Cores do banco</legend>
+              <label>Cor do nome<input id="conta-cor-nome" type="color" class="form-control form-control-color" value="#164640"></label>
+              <label>Cor do fundo<input id="conta-cor-fundo" type="color" class="form-control form-control-color" value="#f1f8f6"></label>
+              <button id="conta-restaurar-cores" class="btn btn-outline-secondary btn-sm" type="button">Usar cores sugeridas</button>
+              <div id="conta-previa-cor" class="previa-cor"><small class="muted">Prévia do cartão</small><strong id="conta-previa-nome" class="banco-nome">Seu banco</strong></div>
+            </fieldset>
             <label class="conta-credito"><input id="conta-credito" type="checkbox"> Tem cartão de crédito</label>
             <fieldset id="conta-cartao" class="config-form conta-cartao" hidden>
               <legend>Cartão de crédito</legend>
@@ -269,7 +276,7 @@
   </form>
 </dialog>
 <section id="relatorio-impresso" hidden></section>
-<script type="module" src="./static/ce6a6ebcbc25/pages.mjs"></script>
+<script type="module" src="./static/f3cb1276b93d/pages.mjs"></script>
 
 </body>
 </html>
