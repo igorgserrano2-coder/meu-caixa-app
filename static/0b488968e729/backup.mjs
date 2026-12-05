@@ -1,0 +1,131 @@
+import { meios } from "./frase.mjs";
+import { baixar, dataCurta, descricaoLinha, hoje, tipos } from "./recursos.mjs";
+
+export async function gerarPlanilha(lancamentos, biblioteca = import("./xlsx-0.20.3.mjs")) {
+  const { utils, write } = await biblioteca;
+  const tabela = [[
+    "Data", "Descrição", "Tipo", "Valor (R$)", "Pagamento", "Banco", "Situação", "Categoria", "Frase original"
+  ], ...lancamentos.map((item) => [
+    Date.parse(item.dia + "T00:00:00Z") / 86400000 + 25569, item.descricao, tipos[item.tipo], item.centavos / 100,
+    meios[item.meio] || "", item.banco, item.revisado ? "Confirmado" : "Pendente", item.categoria || "", item.frase || ""
+  ])];
+  const aba = utils.aoa_to_sheet(tabela);
+  for (let i = 2; i <= tabela.length; i++) {
+    aba["A" + i].z = "dd/mm/yyyy";
+    aba["D" + i].z = '"R$" #,##0.00';
+  }
+  aba["!cols"] = [14, 45, 12, 16, 24, 23, 15, 22, 55].map((wch) => ({ wch }));
+  aba["!autofilter"] = { ref: aba["!ref"] };
+  const livro = utils.book_new();
+  utils.book_append_sheet(livro, aba, "Lançamentos Meu Caixa");
+  return write(livro, { bookType: "xlsx", type: "array", compression: true });
+}
+
+export function montarBackup({ el, api, estado, fila, conta, dialogo, mensagem, atualizar }) {
+  function descarregar(pacote) {
+    baixar("meu-caixa-" + pacote.data.slice(0, 10) + ".json", JSON.stringify(pacote, null, 2), "application/json");
+  }
+
+  async function restaurar(pacote) {
+    const idValido = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+    if (pacote?.formato !== "meu-caixa" || ![1, 2].includes(pacote.versao) ||
+        !Array.isArray(pacote.lancamentos) ||
+        pacote.lancamentos.some((item) => !item || !idValido.test(item.id) || !/^\d{4}-\d{2}-\d{2}$/.test(item.dia) || !tipos[item.tipo]) ||
+        (pacote.versao === 2 && (!pacote.config || !Array.isArray(pacote.contasFuturas) ||
+          pacote.contasFuturas.some((item) => !item || !idValido.test(item.id))))) {
+      throw new Error("Escolha um backup JSON exportado pelo Meu Caixa.");
+    }
+    if (pacote.versao === 2 && pacote.conta !== conta) throw new Error("Este backup pertence a outra conta.");
+    const { lancamentos, contasFuturas } = estado();
+    const semRepetir = (itens, atuais) => {
+      const ids = new Set(atuais.map((item) => item.id));
+      return itens.filter((item) => {
+        if (ids.has(item.id)) return false;
+        ids.add(item.id);
+        return true;
+      });
+    };
+    const linhas = semRepetir(pacote.lancamentos, lancamentos);
+    const futuros = semRepetir(pacote.versao === 2 ? pacote.contasFuturas : [], contasFuturas);
+    const cabecalho = { versao: pacote.versao, origem: pacote.conta };
+    const config = pacote.versao === 2 ? pacote.config : null;
+    const novos = config ? (await api("backup/restaurar", "POST", { ...cabecalho, config, conferir: true })).configuracoes : 0;
+    if (!linhas.length && !futuros.length && !novos) {
+      mensagem("Os dados desta cópia já estão na sua conta.");
+      return;
+    }
+    if (!await dialogo("Restaurar backup?", linhas.length + " lançamentos, " + futuros.length +
+      " contas futuras e " + novos + " itens de configuração podem ser adicionados. Os dados atuais serão preservados.",
+    linhas.slice(0, 6).map((item) => descricaoLinha(item) + " · " + dataCurta(item.dia)), "Importar")) return;
+    let salvos = 0;
+    try {
+      // Registre as baixas antes de trazer regras recorrentes que possam gerar pendências.
+      for (const [campo, lote] of [["lancamentos", linhas], ["contasFuturas", futuros]]) {
+        for (let i = 0; i < lote.length; i += 30) {
+          const retorno = await api("backup/restaurar", "POST", { ...cabecalho, [campo]: lote.slice(i, i + 30) });
+          salvos += retorno[campo];
+        }
+      }
+      if (novos) salvos += (await api("backup/restaurar", "POST", { ...cabecalho, config })).configuracoes;
+    } catch (erro) {
+      throw new Error(salvos + " itens importados. " + erro.message);
+    } finally {
+      await atualizar({ silencioso: true });
+    }
+    mensagem(salvos + " itens restaurados na sua conta.");
+  }
+
+  function acao(id, executar) {
+    el(id).addEventListener("click", async (evento) => {
+      const botao = evento.currentTarget;
+      botao.disabled = true;
+      try { await executar(); }
+      catch (erro) { mensagem(erro.message, true); }
+      finally { botao.disabled = false; }
+    });
+  }
+
+  acao("backup", async () => {
+    const pacote = await api("backup/atual");
+    const ids = new Set(pacote.lancamentos.map((item) => item.id));
+    const rascunhos = fila().map((item) => item.linha).filter((item) => !ids.has(item.id));
+    descarregar({ ...pacote, lancamentos: [...pacote.lancamentos, ...rascunhos] });
+  });
+  acao("backup-planilha", async () => {
+    const pacote = await api("backup/atual");
+    const arquivo = await gerarPlanilha(pacote.lancamentos);
+    baixar("lancamentos-meu-caixa-" + hoje() + ".xlsx", arquivo, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+  });
+  el("restaurar").addEventListener("change", async (evento) => {
+    const campo = evento.target;
+    const arquivo = campo.files[0];
+    if (!arquivo) return;
+    campo.disabled = true;
+    try {
+      if (arquivo.size > 15000000) throw new Error("O arquivo de backup excede 15 MB.");
+      let pacote;
+      try { pacote = JSON.parse(await arquivo.text()); }
+      catch { throw new Error("O arquivo não é um backup JSON válido."); }
+      await restaurar(pacote);
+    } catch (erro) { mensagem(erro.message, true); }
+    finally { campo.value = ""; campo.disabled = false; }
+  });
+
+  const detalhe = el("backup-automatico");
+  const seletor = el("backup-data");
+  detalhe.addEventListener("toggle", async () => {
+    if (!detalhe.open) return;
+    el("backup-escolha").hidden = true;
+    el("backup-status").textContent = "Buscando suas cópias…";
+    try {
+      const dias = await api("backup/lista");
+      seletor.replaceChildren(...dias.map((dia) => new Option(dataCurta(dia), dia)));
+      el("backup-escolha").hidden = !dias.length;
+      el("backup-status").textContent = dias.length ? dias.length + " de até 7 cópias diárias disponíveis." :
+        "Ainda não há cópias automáticas desta conta. Você já pode baixar o backup atual.";
+    } catch (erro) { el("backup-status").textContent = erro.message; }
+  });
+  const copiaSelecionada = () => api("backup/copiar", "GET", { dia: seletor.value });
+  acao("backup-automatico-baixar", async () => descarregar(await copiaSelecionada()));
+  acao("backup-automatico-restaurar", async () => restaurar(await copiaSelecionada()));
+}

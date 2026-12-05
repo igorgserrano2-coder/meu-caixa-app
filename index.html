@@ -8,11 +8,11 @@
 
   <meta name="robots" content="noindex, nofollow">
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="apple-touch-icon" href="./static/c9ddbf2edd8d/icone-192.png">
-  <link rel="icon" href="./static/c9ddbf2edd8d/icone-192.png">
-  <link rel="stylesheet" href="./static/c9ddbf2edd8d/bootstrap.min.css">
-  <link rel="stylesheet" href="./static/c9ddbf2edd8d/estilo.css">
-  <link rel="stylesheet" href="./static/c9ddbf2edd8d/pages.css">
+  <link rel="apple-touch-icon" href="./static/0b488968e729/icone-192.png">
+  <link rel="icon" href="./static/0b488968e729/icone-192.png">
+  <link rel="stylesheet" href="./static/0b488968e729/bootstrap.min.css">
+  <link rel="stylesheet" href="./static/0b488968e729/estilo.css">
+  <link rel="stylesheet" href="./static/0b488968e729/pages.css">
 
 </head>
 <body>
@@ -309,9 +309,21 @@
           </form>
           <div id="orcamentos" class="config-lista"></div>
         </article>
-        <article class="panel"><div class="panel-head"><div><h2>Backup e restauração</h2><p>Baixe lançamentos e pendências em JSON. A restauração importa os registros ausentes.</p></div></div>
-          <div class="config-form"><button type="button" id="backup" class="btn btn-outline-secondary"><svg class="icon" aria-hidden="true"><use href="#i-down"></use></svg> Baixar backup</button>
-            <label>Arquivo para restaurar<input type="file" id="restaurar" accept=".json,application/json" class="form-control"></label></div>
+        <article class="panel"><div class="panel-head"><div><h2>Backup e restauração</h2><p>Os arquivos contêm apenas os dados da sua conta. Use o JSON para restaurar e o Excel para consultar seus lançamentos.</p></div></div>
+          <div class="config-form">
+            <button type="button" id="backup" class="btn btn-outline-secondary"><svg class="icon" aria-hidden="true"><use href="#i-down"></use></svg> Baixar backup JSON</button>
+            <button type="button" id="backup-planilha" class="btn btn-outline-secondary"><svg class="icon" aria-hidden="true"><use href="#i-down"></use></svg> Baixar planilha Excel</button>
+            <label>Importar backup JSON<input type="file" id="restaurar" accept=".json,application/json" class="form-control"></label>
+          </div>
+          <details id="backup-automatico">
+            <summary>Cópias automáticas</summary>
+            <p id="backup-status" class="muted" role="status">Uma cópia por dia, com as sete mais recentes disponíveis.</p>
+            <div id="backup-escolha" class="config-form" hidden>
+              <label>Data da cópia<select id="backup-data" class="form-select"></select></label>
+              <button type="button" id="backup-automatico-baixar" class="btn btn-outline-secondary">Baixar cópia JSON</button>
+              <button type="button" id="backup-automatico-restaurar" class="btn btn-outline-secondary">Restaurar cópia</button>
+            </div>
+          </details>
         </article>
         <article class="panel"><div class="panel-head"><div><h2>Atalho de voz no iPhone</h2><p>No Atalhos, use Ditar Texto, Codificar, Texto e Abrir URLs. Cole o endereço no bloco Texto e acrescente o ditado codificado. O lançamento chega como pendência em Revisão.</p></div></div>
           <div class="config-form"><button type="button" id="atalho" class="btn btn-outline-secondary">Copiar endereço de envio automático</button></div>
@@ -393,7 +405,7 @@
     <div class="dialog-actions"><button id="conta-senha-cancelar" type="button" class="btn btn-outline-secondary">Cancelar</button><button id="conta-senha-salvar" type="submit" class="btn btn-accent">Salvar senha</button></div>
   </form>
 </dialog>
-<script type="module" src="./static/c9ddbf2edd8d/acesso.mjs"></script>
+<script type="module" src="./static/0b488968e729/acesso.mjs"></script>
 
 </body>
 </html>
