@@ -8,11 +8,11 @@
 
   <meta name="robots" content="noindex, nofollow">
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="apple-touch-icon" href="./static/783288ba2951/icone-192.png">
-  <link rel="icon" href="./static/783288ba2951/icone-192.png">
-  <link rel="stylesheet" href="./static/783288ba2951/bootstrap.min.css">
-  <link rel="stylesheet" href="./static/783288ba2951/estilo.css">
-  <link rel="stylesheet" href="./static/783288ba2951/pages.css">
+  <link rel="apple-touch-icon" href="./static/c9ddbf2edd8d/icone-192.png">
+  <link rel="icon" href="./static/c9ddbf2edd8d/icone-192.png">
+  <link rel="stylesheet" href="./static/c9ddbf2edd8d/bootstrap.min.css">
+  <link rel="stylesheet" href="./static/c9ddbf2edd8d/estilo.css">
+  <link rel="stylesheet" href="./static/c9ddbf2edd8d/pages.css">
 
 </head>
 <body>
@@ -48,14 +48,17 @@
       <div id="acesso-campos-cadastro" class="acesso-campos" hidden>
         <label for="acesso-confirmar">Confirmar senha</label>
         <input id="acesso-confirmar" class="form-control" type="password" autocomplete="new-password" maxlength="128">
-        <label for="acesso-codigo">Código de ativação</label>
-        <input id="acesso-codigo" class="form-control" type="text" maxlength="64" autocomplete="off" autocapitalize="none" spellcheck="false">
+        <div id="acesso-campos-ativacao" class="acesso-campos" hidden>
+          <label for="acesso-codigo">Código de ativação</label>
+          <input id="acesso-codigo" class="form-control" type="text" maxlength="64" autocomplete="off" autocapitalize="none" spellcheck="false">
+        </div>
       </div>
       <label class="acesso-lembrar"><input id="acesso-lembrar" type="checkbox" class="form-check-input"> Manter conectado neste dispositivo</label>
       <p id="acesso-erro" class="text-danger" role="alert" hidden></p>
       <button id="acesso-enviar" class="btn btn-accent" type="submit">Entrar</button>
     </form>
-    <button id="acesso-alternar" class="btn btn-outline-secondary" type="button">Fazer cadastro inicial</button>
+    <button id="acesso-alternar" class="btn btn-outline-secondary" type="button" hidden>Criar conta</button>
+    <button id="acesso-ativar" class="btn btn-outline-secondary" type="button">Ativar conta principal</button>
   </section>
 </main>
 <div id="caixa" data-api="https://script.google.com/macros/s/AKfycbyPcevqAFbwJQhDzen7lsd12zOxUrKj3V6vvUYOb-4bUsub5N_Vj7Szr6pcW5pVDgaX/exec" data-demo="nao" hidden>
@@ -390,7 +393,7 @@
     <div class="dialog-actions"><button id="conta-senha-cancelar" type="button" class="btn btn-outline-secondary">Cancelar</button><button id="conta-senha-salvar" type="submit" class="btn btn-accent">Salvar senha</button></div>
   </form>
 </dialog>
-<script type="module" src="./static/783288ba2951/acesso.mjs"></script>
+<script type="module" src="./static/c9ddbf2edd8d/acesso.mjs"></script>
 
 </body>
 </html>
