@@ -8,11 +8,11 @@
 
   <meta name="robots" content="noindex, nofollow">
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="apple-touch-icon" href="./static/beb8f10be654/icone-192.png">
-  <link rel="icon" href="./static/beb8f10be654/icone-192.png">
-  <link rel="stylesheet" href="./static/beb8f10be654/bootstrap.min.css">
-  <link rel="stylesheet" href="./static/beb8f10be654/estilo.css">
-  <link rel="stylesheet" href="./static/beb8f10be654/pages.css">
+  <link rel="apple-touch-icon" href="./static/746d7302570b/icone-192.png">
+  <link rel="icon" href="./static/746d7302570b/icone-192.png">
+  <link rel="stylesheet" href="./static/746d7302570b/bootstrap.min.css">
+  <link rel="stylesheet" href="./static/746d7302570b/estilo.css">
+  <link rel="stylesheet" href="./static/746d7302570b/pages.css">
 
 </head>
 <body>
@@ -133,6 +133,19 @@
         <div><label for="filtro-categoria" class="form-label">Categoria</label><select id="filtro-categoria" class="form-select"></select></div>
       </section>
 
+      <section id="resumo-filtros" class="panel resumo-filtros" aria-label="Filtros do resumo">
+        <div class="resumo-controls">
+          <label>Período<select id="resumo-periodo" class="form-select"><option value="mes">Mês selecionado</option><option value="7">Últimos 7 dias</option><option value="30">Últimos 30 dias</option><option value="90">Últimos 90 dias</option><option value="custom">Datas personalizadas</option></select></label>
+          <label id="resumo-inicio-box" hidden>De<input id="resumo-inicio" type="date" class="form-control"></label>
+          <label id="resumo-fim-box" hidden>Até<input id="resumo-fim" type="date" class="form-control"></label>
+          <label>Banco<select id="resumo-banco" class="form-select"></select></label>
+          <label>Pagamento<select id="resumo-meio" class="form-select"></select></label>
+          <label>Categoria<select id="resumo-categoria" class="form-select"></select></label>
+          <label>Tipo<select id="resumo-tipo" class="form-select"><option value="">Ambos</option><option value="entrada">Entradas</option><option value="despesa">Despesas</option></select></label>
+          <button type="button" id="resumo-limpar" class="btn btn-outline-secondary">Limpar filtros</button>
+        </div>
+        <p id="resumo-contexto" class="muted" aria-live="polite"></p>
+      </section>
       <section id="resumo" class="summary-cards" aria-label="Totais do período">
         <article class="summary-card"><span class="metric-icon metric-balance"><svg class="icon" aria-hidden="true"><use href="#i-wallet"></use></svg></span><p id="saldo-titulo">Saldo do período</p><strong id="saldo">—</strong><button id="ver-calculo-saldo" type="button" class="btn btn-sm btn-outline-secondary" hidden>Ver cálculo</button></article>
         <article class="summary-card"><span class="metric-icon metric-income"><svg class="icon" aria-hidden="true"><use href="#i-in"></use></svg></span><p>Entradas</p><strong id="entradas">—</strong></article>
@@ -141,19 +154,27 @@
       </section>
 
       <section id="graficos" class="data-layout graficos">
-        <article class="panel">
-          <div class="panel-head"><div><h2>Evolução mensal</h2><p>Últimos seis meses</p></div>
+        <article class="panel resumo-evolucao">
+          <div class="panel-head"><div><h2>Evolução mensal</h2><p id="resumo-serie"></p></div>
             <select id="grafico-metrica" class="form-select" aria-label="Valores no gráfico mensal"><option value="fluxo">Entradas e despesas</option><option value="saldo">Saldo</option></select>
           </div>
           <div class="legenda" id="legenda-meses"><span class="value-in">● Entradas</span><span class="value-out">● Despesas</span></div>
           <div id="grafico-meses" class="grafico-meses"></div>
         </article>
-        <article class="panel">
-          <div class="panel-head"><div><h2>Onde você gastou</h2><p>Despesas do mês</p></div>
-            <select id="grafico-grupo" class="form-select" aria-label="Agrupar gastos"><option value="meio">Pagamento</option><option value="categoria">Categoria</option></select>
-          </div>
-          <div class="report-groups" id="grafico-gastos"></div>
+        <article class="panel resumo-liquido">
+          <div class="panel-head"><div><h2>Movimento líquido</h2><p>Entradas menos despesas por intervalo</p></div></div>
+          <div id="resumo-fluxo" class="report-groups"></div>
         </article>
+        <section class="panel resumo-composicao">
+          <div class="panel-head"><div><h2>Composição do período</h2></div>
+            <div class="resumo-opcoes"><label>Agrupar por<select id="grafico-grupo" class="form-select"><option value="categoria">Categoria</option><option value="meio">Pagamento</option><option value="banco">Banco</option></select></label>
+              <label>Visualização<select id="grafico-forma" class="form-select"><option value="rosca">Rosca</option><option value="pizza">Pizza</option><option value="barras">Barras</option></select></label></div>
+          </div>
+          <div class="resumo-distribuicoes">
+            <div><h3>Onde você gastou</h3><div id="grafico-gastos"></div></div>
+            <div><h3>De onde veio o dinheiro</h3><div id="grafico-entradas"></div></div>
+          </div>
+        </section>
       </section>
 
       <section id="relatorio" class="panel relatorio-v2" hidden>
@@ -169,7 +190,7 @@
       </section>
 
       <section id="lista" class="panel entries">
-        <div class="panel-head"><div><h2 id="lista-titulo">Lançamentos do mês</h2><p id="contagem"></p></div><button type="button" class="btn btn-outline-secondary btn-sm" data-view="lista" id="ver-lista">Ver todos</button></div>
+        <div class="panel-head"><div><h2 id="lista-titulo">Lançamentos do mês</h2><p id="contagem"></p></div><button type="button" class="btn btn-outline-secondary btn-sm" id="ver-lista">Ver todos</button></div>
         <div class="busca" id="busca-box" hidden>
           <div><label for="busca" class="form-label">Buscar lançamento</label><input type="search" id="busca" class="form-control" placeholder="Descrição, banco, categoria ou valor"></div>
           <div class="exclusao-lote"><span id="exclusao-contagem" class="muted" role="status"></span><button id="excluir-selecionados" type="button" class="btn btn-outline-danger" disabled><svg class="icon" aria-hidden="true"><use href="#i-trash"></use></svg> Excluir selecionados</button></div>
@@ -197,9 +218,10 @@
 
       <section id="painel-bancos" hidden>
         <article class="panel cadastro-banco">
-          <div class="panel-head"><div><h2 id="banco-titulo">Cadastrar banco</h2><p>Use como referência o saldo antes dos lançamentos da data escolhida.</p></div></div>
+          <div class="panel-head"><div><h2 id="banco-titulo">Cadastrar banco</h2><p>Se informar uma referência, use o saldo de abertura da data escolhida.</p></div></div>
           <form id="banco-form" class="config-form">
             <label>Nome do banco<input id="conta-nome" list="bancos" class="form-control" maxlength="80" required></label>
+            <label>Cálculo do saldo<select id="conta-saldo-modo" class="form-select"><option value="historico">Somar todos os lançamentos</option><option value="referencia">Partir de um saldo de referência</option></select></label>
             <label>Saldo inicial (R$)<input id="conta-saldo" class="form-control" inputmode="decimal" maxlength="17" placeholder="0,00" required></label>
             <label>Data do saldo inicial<input id="conta-data" class="form-control" type="date" min="1900-01-01" max="9999-12-31" required></label>
             <fieldset class="config-form cores-banco">
@@ -405,7 +427,7 @@
     <div class="dialog-actions"><button id="conta-senha-cancelar" type="button" class="btn btn-outline-secondary">Cancelar</button><button id="conta-senha-salvar" type="submit" class="btn btn-accent">Salvar senha</button></div>
   </form>
 </dialog>
-<script type="module" src="./static/beb8f10be654/acesso.mjs"></script>
+<script type="module" src="./static/746d7302570b/acesso.mjs"></script>
 
 </body>
 </html>
