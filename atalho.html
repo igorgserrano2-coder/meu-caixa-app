@@ -8,11 +8,11 @@
 
   <meta name="robots" content="noindex, nofollow">
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="apple-touch-icon" href="./static/746d7302570b/icone-192.png">
-  <link rel="icon" href="./static/746d7302570b/icone-192.png">
-  <link rel="stylesheet" href="./static/746d7302570b/bootstrap.min.css">
-  <link rel="stylesheet" href="./static/746d7302570b/estilo.css">
-  <link rel="stylesheet" href="./static/746d7302570b/pages.css">
+  <link rel="apple-touch-icon" href="./static/ba28434fe12e/icone-192.png">
+  <link rel="icon" href="./static/ba28434fe12e/icone-192.png">
+  <link rel="stylesheet" href="./static/ba28434fe12e/bootstrap.min.css">
+  <link rel="stylesheet" href="./static/ba28434fe12e/estilo.css">
+  <link rel="stylesheet" href="./static/ba28434fe12e/pages.css">
 
 </head>
 <body>
@@ -101,7 +101,10 @@
     <div class="content">
       <div class="page-heading">
         <div><h1 id="titulo">Resumo</h1><p id="subtitulo">Entradas, despesas e saldo do mês.</p></div>
-        <label class="month-control" id="mes-box"><svg class="icon" aria-hidden="true"><use href="#i-calendar"></use></svg> <span class="visually-hidden">Mês</span><input type="month" id="mes" class="form-control"></label>
+        <div class="resumo-cabecalho-acoes">
+          <label class="month-control" id="mes-box"><svg class="icon" aria-hidden="true"><use href="#i-calendar"></use></svg> <span class="visually-hidden">Mês</span><input type="month" id="mes" class="form-control"></label>
+          <button type="button" id="resumo-abrir-filtros" class="btn btn-outline-secondary" aria-expanded="false" aria-controls="resumo-filtros">Filtros</button>
+        </div>
       </div>
       <div id="conexao" class="sync" aria-live="polite">Conectando à planilha…</div>
       <div id="aviso" class="notice" role="status" hidden></div>
@@ -109,18 +112,6 @@
         <div><span id="envio-rapido-status" role="status"></span><strong id="envio-rapido-percentual" aria-hidden="true"></strong></div>
         <progress id="envio-rapido-barra" max="100" value="0" aria-labelledby="envio-rapido-status"></progress>
       </div>
-      <section class="capture" id="captura">
-        <div class="capture-copy"><span class="capture-icon"><svg class="icon" aria-hidden="true"><use href="#i-mic"></use></svg></span><h2>Lançamento rápido</h2><p>Grave ou digite. Confira antes de confirmar.</p></div>
-        <form id="frase-form" class="quick-form">
-          <label for="frase" class="visually-hidden">Fale ou digite seu lançamento</label>
-          <div class="quick-input"><input id="frase" class="form-control" maxlength="300" autocomplete="off" enterkeyhint="send" placeholder="Ex. abastecimento 50 reais cartão Nubank">
-            <button type="button" id="microfone" class="voice-btn" aria-label="Gravar voz" aria-pressed="false" title="Gravar voz"><svg class="icon" aria-hidden="true"><use href="#i-mic"></use></svg></button></div>
-          <button type="submit" class="btn btn-accent quick-submit" id="capturar">Salvar para revisão</button>
-          <div class="controle-voz"><small id="voz-status" role="status">Toque no microfone para gravar.</small><button type="button" id="voz-cancelar" class="btn btn-sm btn-outline-secondary" hidden>Cancelar gravação</button></div>
-        </form>
-        <div id="atalhos-favoritos" class="favoritos-rapidos" hidden></div>
-      </section>
-
       <div id="modo-relatorio" class="panel filtro-faturas" hidden><label>Tipo de relatório<select id="relatorio-tipo" class="form-select">
         <option value="lancamentos">Lançamentos</option><option value="faturas">Faturas</option>
       </select></label></div>
@@ -133,7 +124,7 @@
         <div><label for="filtro-categoria" class="form-label">Categoria</label><select id="filtro-categoria" class="form-select"></select></div>
       </section>
 
-      <section id="resumo-filtros" class="panel resumo-filtros" aria-label="Filtros do resumo">
+      <section id="resumo-filtros" class="panel resumo-filtros" aria-label="Filtros do resumo" hidden>
         <div class="resumo-controls">
           <label>Período<select id="resumo-periodo" class="form-select"><option value="mes">Mês selecionado</option><option value="7">Últimos 7 dias</option><option value="30">Últimos 30 dias</option><option value="90">Últimos 90 dias</option><option value="custom">Datas personalizadas</option></select></label>
           <label id="resumo-inicio-box" hidden>De<input id="resumo-inicio" type="date" class="form-control"></label>
@@ -144,13 +135,25 @@
           <label>Tipo<select id="resumo-tipo" class="form-select"><option value="">Ambos</option><option value="entrada">Entradas</option><option value="despesa">Despesas</option></select></label>
           <button type="button" id="resumo-limpar" class="btn btn-outline-secondary">Limpar filtros</button>
         </div>
-        <p id="resumo-contexto" class="muted" aria-live="polite"></p>
       </section>
       <section id="resumo" class="summary-cards" aria-label="Totais do período">
-        <article class="summary-card"><span class="metric-icon metric-balance"><svg class="icon" aria-hidden="true"><use href="#i-wallet"></use></svg></span><p id="saldo-titulo">Saldo do período</p><strong id="saldo">—</strong><button id="ver-calculo-saldo" type="button" class="btn btn-sm btn-outline-secondary" hidden>Ver cálculo</button></article>
-        <article class="summary-card"><span class="metric-icon metric-income"><svg class="icon" aria-hidden="true"><use href="#i-in"></use></svg></span><p>Entradas</p><strong id="entradas">—</strong></article>
-        <article class="summary-card"><span class="metric-icon metric-expense"><svg class="icon" aria-hidden="true"><use href="#i-out"></use></svg></span><p>Despesas</p><strong id="despesas">—</strong></article>
-        <p id="comparacao" class="muted comparacao"></p>
+        <article class="summary-card saldo-destaque"><span class="metric-icon metric-balance"><svg class="icon" aria-hidden="true"><use href="#i-wallet"></use></svg></span><p id="saldo-titulo">Saldo do período</p><strong id="saldo">—</strong><button id="ver-calculo-saldo" type="button" class="btn btn-sm btn-outline-secondary" hidden>Ver cálculo</button></article>
+        <article class="summary-card"><span class="metric-icon metric-income"><svg class="icon" aria-hidden="true"><use href="#i-in"></use></svg></span><p>Entradas</p><strong id="entradas">—</strong><small class="resumo-metrica-nota" id="resumo-var-entradas"></small></article>
+        <article class="summary-card"><span class="metric-icon metric-expense"><svg class="icon" aria-hidden="true"><use href="#i-out"></use></svg></span><p>Despesas</p><strong id="despesas">—</strong><small class="resumo-metrica-nota" id="resumo-var-despesas"></small></article>
+        <article class="summary-card" id="resumo-cartao-vencimentos"><span class="metric-icon metric-due"><svg class="icon" aria-hidden="true"><use href="#i-calendar"></use></svg></span><p>A vencer em 30 dias</p><strong id="resumo-valor-vencimentos">—</strong><small class="resumo-metrica-nota" id="resumo-contagem-vencimentos"></small></article>
+        <div class="resumo-contextos" id="resumo-contextos"><p id="resumo-contexto" class="muted" aria-live="polite"></p><p id="comparacao" class="muted comparacao"></p></div>
+      </section>
+
+      <section class="capture" id="captura">
+        <div class="capture-copy"><span class="capture-icon"><svg class="icon" aria-hidden="true"><use href="#i-mic"></use></svg></span><h2>Lançamento rápido</h2><p>Grave ou digite. Confira antes de confirmar.</p></div>
+        <form id="frase-form" class="quick-form">
+          <label for="frase" class="visually-hidden">Fale ou digite seu lançamento</label>
+          <div class="quick-input"><input id="frase" class="form-control" maxlength="300" autocomplete="off" enterkeyhint="send" placeholder="Ex. abastecimento 50 reais cartão Nubank">
+            <button type="button" id="microfone" class="voice-btn" aria-label="Gravar voz" aria-pressed="false" title="Gravar voz"><svg class="icon" aria-hidden="true"><use href="#i-mic"></use></svg></button></div>
+          <button type="submit" class="btn btn-accent quick-submit" id="capturar">Salvar para revisão</button>
+          <div class="controle-voz"><small id="voz-status" role="status">Toque no microfone para gravar.</small><button type="button" id="voz-cancelar" class="btn btn-sm btn-outline-secondary" hidden>Cancelar gravação</button></div>
+        </form>
+        <div id="atalhos-favoritos" class="favoritos-rapidos" hidden></div>
       </section>
 
       <section id="graficos" class="data-layout graficos">
@@ -161,9 +164,10 @@
           <div class="legenda" id="legenda-meses"><span class="value-in">● Entradas</span><span class="value-out">● Despesas</span></div>
           <div id="grafico-meses" class="grafico-meses"></div>
         </article>
-        <article class="panel resumo-liquido">
-          <div class="panel-head"><div><h2>Movimento líquido</h2><p>Entradas menos despesas por intervalo</p></div></div>
-          <div id="resumo-fluxo" class="report-groups"></div>
+        <article class="panel resumo-agenda">
+          <div class="panel-head"><div><h2>Próximos vencimentos</h2><p>Boletos e faturas em aberto nos próximos 30 dias</p></div>
+            <button type="button" class="btn btn-sm btn-outline-secondary" id="resumo-ver-faturas">Central de Faturas</button></div>
+          <ul id="resumo-vencimentos" class="resumo-lista"></ul>
         </article>
         <section class="panel resumo-composicao">
           <div class="panel-head"><div><h2>Composição do período</h2></div>
@@ -175,6 +179,14 @@
             <div><h3>De onde veio o dinheiro</h3><div id="grafico-entradas"></div></div>
           </div>
         </section>
+        <article class="panel resumo-liquido">
+          <div class="panel-head"><div><h2>Movimento líquido</h2><p>Entradas menos despesas por intervalo</p></div></div>
+          <div id="resumo-fluxo" class="report-groups"></div>
+        </article>
+        <article class="panel resumo-contas">
+          <div class="panel-head"><div><h2>Contas e carteira</h2><p>Saldos registrados hoje</p></div><button type="button" class="btn btn-sm btn-outline-secondary" data-view="bancos">Ver bancos</button></div>
+          <ul id="resumo-saldos" class="resumo-lista"></ul>
+        </article>
       </section>
 
       <section id="relatorio" class="panel relatorio-v2" hidden>
@@ -427,7 +439,7 @@
     <div class="dialog-actions"><button id="conta-senha-cancelar" type="button" class="btn btn-outline-secondary">Cancelar</button><button id="conta-senha-salvar" type="submit" class="btn btn-accent">Salvar senha</button></div>
   </form>
 </dialog>
-<script type="module" src="./static/746d7302570b/acesso.mjs"></script>
+<script type="module" src="./static/ba28434fe12e/acesso.mjs"></script>
 
 </body>
 </html>
