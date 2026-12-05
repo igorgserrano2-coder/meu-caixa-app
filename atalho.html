@@ -8,11 +8,11 @@
 
   <meta name="robots" content="noindex, nofollow">
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="apple-touch-icon" href="./static/08d86dde8ce2/icone-192.png">
-  <link rel="icon" href="./static/08d86dde8ce2/icone-192.png">
-  <link rel="stylesheet" href="./static/08d86dde8ce2/bootstrap.min.css">
-  <link rel="stylesheet" href="./static/08d86dde8ce2/estilo.css">
-  <link rel="stylesheet" href="./static/08d86dde8ce2/pages.css">
+  <link rel="apple-touch-icon" href="./static/783288ba2951/icone-192.png">
+  <link rel="icon" href="./static/783288ba2951/icone-192.png">
+  <link rel="stylesheet" href="./static/783288ba2951/bootstrap.min.css">
+  <link rel="stylesheet" href="./static/783288ba2951/estilo.css">
+  <link rel="stylesheet" href="./static/783288ba2951/pages.css">
 
 </head>
 <body>
@@ -35,7 +35,30 @@
   <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/></symbol>
 </svg>
 
-<div id="caixa" data-api="https://script.google.com/macros/s/AKfycbyPcevqAFbwJQhDzen7lsd12zOxUrKj3V6vvUYOb-4bUsub5N_Vj7Szr6pcW5pVDgaX/exec" data-demo="nao">
+<main id="acesso" class="acesso" aria-labelledby="acesso-titulo" >
+  <section class="acesso-card">
+    <div class="brand acesso-brand"><span class="brand-icon"><svg class="icon" aria-hidden="true"><use href="#i-wallet"></use></svg></span><span>Meu Caixa <small>Finanças pessoais</small></span></div>
+    <h1 id="acesso-titulo">Entrar</h1>
+    <p id="acesso-instrucao" class="muted">Use seu login para abrir o Meu Caixa.</p>
+    <form id="acesso-form">
+      <label for="acesso-usuario">Login</label>
+      <input id="acesso-usuario" class="form-control" type="text" required maxlength="80" autocomplete="username" autocapitalize="none" spellcheck="false">
+      <label for="acesso-senha">Senha</label>
+      <input id="acesso-senha" class="form-control" type="password" required maxlength="128" autocomplete="current-password">
+      <div id="acesso-campos-cadastro" class="acesso-campos" hidden>
+        <label for="acesso-confirmar">Confirmar senha</label>
+        <input id="acesso-confirmar" class="form-control" type="password" autocomplete="new-password" maxlength="128">
+        <label for="acesso-codigo">Código de ativação</label>
+        <input id="acesso-codigo" class="form-control" type="text" maxlength="64" autocomplete="off" autocapitalize="none" spellcheck="false">
+      </div>
+      <label class="acesso-lembrar"><input id="acesso-lembrar" type="checkbox" class="form-check-input"> Manter conectado neste dispositivo</label>
+      <p id="acesso-erro" class="text-danger" role="alert" hidden></p>
+      <button id="acesso-enviar" class="btn btn-accent" type="submit">Entrar</button>
+    </form>
+    <button id="acesso-alternar" class="btn btn-outline-secondary" type="button">Fazer cadastro inicial</button>
+  </section>
+</main>
+<div id="caixa" data-api="https://script.google.com/macros/s/AKfycbyPcevqAFbwJQhDzen7lsd12zOxUrKj3V6vvUYOb-4bUsub5N_Vj7Szr6pcW5pVDgaX/exec" data-demo="nao" hidden>
   <aside class="rail">
     <div class="brand"><span class="brand-icon"><svg class="icon" aria-hidden="true"><use href="#i-wallet"></use></svg></span><span>Meu Caixa <small>Finanças pessoais</small></span></div>
     <nav class="nav-list" aria-label="Navegação principal">
@@ -60,6 +83,16 @@
           <fieldset id="paletas" class="paletas"><legend>Cor do aplicativo</legend></fieldset>
         </details>
         <button class="btn btn-accent" id="novo" aria-label="Novo lançamento"><svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg> <span class="novo-completo">Novo lançamento</span><span class="novo-curto" aria-hidden="true">Novo</span></button>
+        <details id="menu-conta" class="menu-paleta conta-menu" >
+          <summary class="btn btn-outline-secondary" aria-label="Minha conta"><svg class="icon" aria-hidden="true"><use href="#i-wallet"></use></svg> <span>Conta</span></summary>
+          <div class="paletas acesso-menu-acoes">
+            <strong id="conta-usuario"></strong>
+            <button type="button" class="btn btn-outline-secondary" id="conta-alterar">Alterar senha</button>
+            <button type="button" class="btn btn-outline-secondary" id="conta-sair"><svg class="icon" aria-hidden="true"><use href="#i-exit"></use></svg> Sair</button>
+            <p id="conta-erro" class="text-danger" role="alert" hidden></p>
+            <p id="conta-status" class="muted" role="status" hidden></p>
+          </div>
+        </details>
       </div>
     </header>
     <div class="content">
@@ -343,7 +376,21 @@
   </form>
 </dialog>
 <section id="relatorio-impresso" hidden></section>
-<script type="module" src="./static/08d86dde8ce2/pages.mjs"></script>
+<dialog id="conta-senha-dialogo" aria-labelledby="conta-senha-titulo">
+  <form id="conta-senha-form" class="acesso-campos">
+    <div class="dialog-head"><h2 id="conta-senha-titulo">Alterar senha</h2></div>
+    <label for="conta-senha-atual">Senha atual</label>
+    <input id="conta-senha-atual" class="form-control" type="password" required autocomplete="current-password" maxlength="128">
+    <label for="conta-senha-nova">Nova senha</label>
+    <input id="conta-senha-nova" class="form-control" type="password" required minlength="12" maxlength="128" autocomplete="new-password" aria-describedby="conta-senha-dica">
+    <small id="conta-senha-dica" class="muted">Use pelo menos 12 caracteres.</small>
+    <label for="conta-senha-confirmar">Confirmar nova senha</label>
+    <input id="conta-senha-confirmar" class="form-control" type="password" required minlength="12" maxlength="128" autocomplete="new-password">
+    <p id="conta-senha-erro" class="text-danger" role="alert" hidden></p>
+    <div class="dialog-actions"><button id="conta-senha-cancelar" type="button" class="btn btn-outline-secondary">Cancelar</button><button id="conta-senha-salvar" type="submit" class="btn btn-accent">Salvar senha</button></div>
+  </form>
+</dialog>
+<script type="module" src="./static/783288ba2951/acesso.mjs"></script>
 
 </body>
 </html>
