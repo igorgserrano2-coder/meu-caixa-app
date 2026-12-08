@@ -1,0 +1,252 @@
+import { contasDisponiveis, chaveBanco, saldoConta } from "./bancos.mjs";
+import { lerValor, normalizar } from "./frase.mjs";
+import { dataCurta, moeda } from "./recursos.mjs";
+
+const aliases = {
+  data: ["data", "date", "data da transacao", "data do lancamento", "data movimento", "data contabil"],
+  descricao: ["descricao", "description", "historico", "lancamento", "detalhes", "memo"],
+  valor: ["valor", "valor r", "valor da transacao", "amount", "montante"],
+  referencia: ["identificador", "id", "reference", "documento", "referencia"],
+  tipo: ["tipo", "natureza", "credito debito", "c d", "type"]
+};
+
+function lerCSV(texto, separador) {
+  const registros = [];
+  let registro = [];
+  let campo = "";
+  let entreAspas = false;
+  for (let i = 0; i < texto.length; i++) {
+    const atual = texto[i];
+    if (entreAspas) {
+      if (atual === '"' && texto[i + 1] === '"') { campo += '"'; i++; }
+      else if (atual === '"') entreAspas = false;
+      else campo += atual;
+    } else if (atual === '"' && !campo) {
+      entreAspas = true;
+    } else if (atual === separador) {
+      registro.push(campo.trim());
+      campo = "";
+    } else if (atual === "\r" || atual === "\n") {
+      registro.push(campo.trim());
+      registros.push(registro);
+      registro = [];
+      campo = "";
+      if (atual === "\r" && texto[i + 1] === "\n") i++;
+    } else {
+      campo += atual;
+    }
+  }
+  if (entreAspas) return [];
+  if (registro.length || campo) registros.push([...registro, campo.trim()]);
+  return registros;
+}
+
+function diaISO(texto) {
+  const apos = texto.trim().split(/[ T]/)[0];
+  const local = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(apos);
+  const dia = local ? local[3] + "-" + local[2] + "-" + local[1] : apos;
+  const tempo = Date.parse(dia + "T00:00:00Z");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dia) || !Number.isFinite(tempo)) return "";
+  return new Date(tempo).toISOString().slice(0, 10) === dia ? dia : "";
+}
+
+export function lerValorExtrato(texto) {
+  let valor = texto.replace(/[\s\u00a0]/g, "").replace(/^R\$/i, "").replace("−", "-");
+  const sinal = /^-/.test(valor) || /-$/.test(valor) || /^\(.*\)$/.test(valor) ? -1 : 1;
+  valor = valor.replace(/^[-+]|[-+]$/g, "").replace(/^\((.*)\)$/, "$1").replace(/^R\$/i, "");
+  if (/^\d{1,3}(,\d{3})+\.\d{1,2}$/.test(valor)) valor = valor.replaceAll(",", "");
+  const centavos = lerValor(valor);
+  return centavos === null ? null : sinal * centavos;
+}
+
+export function extratoCSV(texto) {
+  const dados = texto.replace(/^\ufeff/, "");
+  for (const separador of [";", ",", "\t"]) {
+    const registros = lerCSV(dados, separador);
+    for (const [indice, registro] of registros.slice(0, 12).entries()) {
+      const titulos = registro.map((campo) => normalizar(campo).replace(/[^a-z0-9]+/g, " ").trim());
+      const colunas = Object.fromEntries(Object.entries(aliases).map(([chave, opcoes]) =>
+        [chave, titulos.findIndex((titulo) => opcoes.includes(titulo))]));
+      if (["data", "descricao", "valor"].some((chave) => colunas[chave] < 0)) continue;
+
+      let ignorados = 0;
+      const itens = [];
+      for (const linha of registros.slice(indice + 1)) {
+        if (!linha.some(Boolean)) continue;
+        const dia = diaISO(linha[colunas.data] || "");
+        const descricao = (linha[colunas.descricao] || "").replace(/\s+/g, " ").trim();
+        const bruto = lerValorExtrato(linha[colunas.valor] || "");
+        const tipo = normalizar(linha[colunas.tipo] || "");
+        if (!dia || !descricao || !bruto || tipo.startsWith("transferencia entre contas")) { ignorados++; continue; }
+        const centavos = ["d", "debito", "despesa", "saida", "debit"].includes(tipo) ? -Math.abs(bruto) :
+          ["c", "credito", "entrada", "credit"].includes(tipo) ? Math.abs(bruto) : bruto;
+        itens.push({ dia, descricao: descricao.slice(0, 160), valor: centavos, referencia: linha[colunas.referencia] || "" });
+      }
+      if (!itens.length) throw new Error("O extrato não contém lançamentos com data, descrição e valor válidos.");
+      if (itens.length > 1000) throw new Error("Escolha um extrato com até 1.000 lançamentos por arquivo.");
+      return { itens, ignorados };
+    }
+  }
+  throw new Error("O CSV precisa de colunas de Data, Descrição e Valor. Use valores positivos para entradas e negativos para saídas.");
+}
+
+async function idDoExtrato(chave) {
+  const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(chave));
+  const bytes = new Uint8Array(hash, 0, 16);
+  bytes[6] = (bytes[6] & 15) | 64;
+  bytes[8] = (bytes[8] & 63) | 128;
+  const hex = Array.from(bytes, (n) => n.toString(16).padStart(2, "0")).join("");
+  return [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20)].join("-");
+}
+
+export async function selecionarExtrato(itens, banco, linhas) {
+  const chave = chaveBanco(banco);
+  const ids = new Set(linhas.map((item) => item.id));
+  const coincidencias = new Set();
+  for (const item of linhas) {
+    if (item.meio === "credito" && !item.quitacao) continue;
+    if (chaveBanco(item.banco) === chave) {
+      coincidencias.add(item.dia + ":" + (item.tipo === "entrada" ? item.centavos : -item.centavos));
+    }
+    if (item.tipo === "transferencia" && chaveBanco(item.bancoDestino) === chave) {
+      coincidencias.add(item.dia + ":" + item.centavos);
+    }
+  }
+  const ocorrencias = new Map();
+  return Promise.all(itens.map(async ({ dia, descricao, valor, referencia }) => {
+    const base = JSON.stringify([chave, dia, valor, referencia || normalizar(descricao)]);
+    const ordem = ocorrencias.get(base) || 0;
+    ocorrencias.set(base, ordem + 1);
+    const id = await idDoExtrato(JSON.stringify([base, ordem]));
+    const tipo = valor > 0 ? "entrada" : "despesa";
+    return {
+      lancamento: { id, dia, descricao, tipo, banco, centavos: Math.abs(valor), meio: "", frase: "", revisado: false },
+      existente: ids.has(id),
+      possivel: coincidencias.has(dia + ":" + valor) || ordem > 0
+    };
+  }));
+}
+
+export function montarConciliacao({ el, criar, preencher, estado, fila, api, atualizar, conectado }) {
+  const banco = el("extrato-banco");
+  const arquivo = el("extrato-arquivo");
+  const status = el("extrato-status");
+  const lista = el("extrato-linhas");
+  const enviar = el("extrato-importar");
+  let candidatos = [];
+  let ocupado = false;
+
+  function selecionarBanco() {
+    const opcoes = contasDisponiveis(estado().config).filter((conta) => !conta.arquivado);
+    const anterior = banco.value;
+    preencher(banco, opcoes.map(({ banco }) => [banco, banco]), "Selecione");
+    if (anterior && !banco.value && !ocupado) limparPrevia();
+  }
+
+  function limparPrevia() {
+    candidatos = [];
+    lista.replaceChildren();
+    status.textContent = "";
+    el("extrato-previa").hidden = true;
+    el("extrato-comparacao").textContent = "";
+  }
+
+  banco.addEventListener("change", limparPrevia);
+  arquivo.addEventListener("change", limparPrevia);
+  lista.addEventListener("change", () => {
+    enviar.disabled = !lista.querySelector("input:checked");
+  });
+
+  async function executar(acao) {
+    if (ocupado) return;
+    ocupado = true;
+    for (const campo of [banco, arquivo, el("extrato-ler"), enviar]) campo.disabled = true;
+    try { await acao(); }
+    catch (erro) { status.textContent = erro.message; }
+    finally {
+      ocupado = false;
+      for (const campo of [banco, arquivo, el("extrato-ler")]) campo.disabled = false;
+      enviar.disabled = !lista.querySelector("input:checked");
+    }
+  }
+
+  el("extrato-form").addEventListener("submit", (evento) => {
+    evento.preventDefault();
+    executar(async () => {
+      limparPrevia();
+      const csv = arquivo.files[0];
+      if (!csv || csv.size > 1048576) throw new Error("Escolha um CSV de até 1 MB.");
+      const buffer = await csv.arrayBuffer();
+      let texto;
+      try { texto = new TextDecoder("utf-8", { fatal: true }).decode(buffer); }
+      catch { texto = new TextDecoder("windows-1252").decode(buffer); }
+      const { itens, ignorados } = extratoCSV(texto);
+      candidatos = await selecionarExtrato(itens, banco.value, estado().lancamentos.concat(fila().map(({ linha }) => linha)));
+      const linhas = candidatos.map(({ lancamento, existente, possivel }, indice) => {
+        const item = criar("li");
+        const rotulo = criar("label", "extrato-linha");
+        const campo = criar("input", "form-check-input");
+        campo.type = "checkbox";
+        campo.value = String(indice);
+        campo.disabled = existente;
+        campo.checked = !existente && !possivel;
+        const detalhe = criar("span", "extrato-item");
+        detalhe.append(criar("strong", "", lancamento.descricao),
+          criar("small", "muted", dataCurta(lancamento.dia) + (existente ? " · Já importado" : possivel ? " · Possível duplicata" : "")));
+        const positivo = lancamento.tipo === "entrada";
+        rotulo.append(campo, detalhe, criar("strong", positivo ? "value-in" : "value-out",
+          moeda(positivo ? lancamento.centavos : -lancamento.centavos)));
+        item.append(rotulo);
+        return item;
+      });
+      lista.replaceChildren(...linhas);
+      el("extrato-data").value = itens.map(({ dia }) => dia).sort().at(-1);
+      el("extrato-previa").hidden = false;
+      status.textContent = itens.length + " lançamentos lidos" + (ignorados ? " · " + ignorados + " linhas sem data, descrição ou valor válido foram ignoradas." : ".");
+    });
+  });
+
+  enviar.addEventListener("click", () => executar(async () => {
+    if (!conectado()) throw new Error("Conecte à planilha para enviar os lançamentos.");
+    if (!banco.value || candidatos[0]?.lancamento.banco !== banco.value) {
+      throw new Error("Selecione um banco ativo e confira o arquivo novamente.");
+    }
+    const selecionados = [...lista.querySelectorAll("input:checked")];
+    let total = 0;
+    for (let i = 0; i < selecionados.length; i += 100) {
+      const grupo = selecionados.slice(i, i + 100);
+      status.textContent = "Enviando lançamentos para Revisão…";
+      const { inseridos } = await api("lote", "POST", { linhas: grupo.map((campo) => candidatos[Number(campo.value)].lancamento) });
+      total += inseridos;
+      for (const campo of grupo) {
+        campo.checked = false;
+        campo.disabled = true;
+        const statusLinha = campo.closest("label").querySelector("small");
+        statusLinha.textContent = statusLinha.textContent.split(" · ")[0] + " · Já importado";
+      }
+    }
+    status.textContent = total + (total === 1 ? " lançamento enviado para Revisão." : " lançamentos enviados para Revisão.");
+    await atualizar();
+  }));
+
+  el("extrato-comparar").addEventListener("click", () => {
+    const resultado = el("extrato-comparacao");
+    const dia = el("extrato-data").value;
+    const informado = lerValorExtrato(el("extrato-saldo").value);
+    const conta = contasDisponiveis(estado().config).find((item) => item.banco === banco.value);
+    if (!dia || informado === null || !conta || !conectado()) {
+      resultado.textContent = "Informe o saldo e a data do extrato com a planilha conectada.";
+      return;
+    }
+    const registrado = saldoConta(conta, estado().lancamentos, dia);
+    if (registrado === null) {
+      resultado.textContent = "O Meu Caixa ainda não tem saldo registrado para esta conta nessa data.";
+      return;
+    }
+    const diferenca = informado - registrado;
+    resultado.textContent = "Meu Caixa " + moeda(registrado) + " · Extrato " + moeda(informado) +
+      " · " + (diferenca ? "Diferença " + moeda(diferenca) : "Saldos conferem") + ".";
+  });
+
+  return { selecionarBanco };
+}
