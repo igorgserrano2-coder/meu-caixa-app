@@ -8,11 +8,11 @@
 
   <meta name="robots" content="noindex, nofollow">
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="apple-touch-icon" href="./static/180213bf2b79/icone-192.png">
-  <link rel="icon" href="./static/180213bf2b79/icone-192.png">
-  <link rel="stylesheet" href="./static/180213bf2b79/bootstrap.min.css">
-  <link rel="stylesheet" href="./static/180213bf2b79/estilo.css">
-  <link rel="stylesheet" href="./static/180213bf2b79/pages.css">
+  <link rel="apple-touch-icon" href="./static/c57b8255ee72/icone-192.png">
+  <link rel="icon" href="./static/c57b8255ee72/icone-192.png">
+  <link rel="stylesheet" href="./static/c57b8255ee72/bootstrap.min.css">
+  <link rel="stylesheet" href="./static/c57b8255ee72/estilo.css">
+  <link rel="stylesheet" href="./static/c57b8255ee72/pages.css">
 
 </head>
 <body>
@@ -169,6 +169,39 @@
           <div class="panel-head"><div><h2>Próximos vencimentos</h2><p>Boletos e faturas em aberto nos próximos 30 dias</p></div>
             <button type="button" class="btn btn-sm btn-outline-secondary" id="resumo-ver-faturas">Central de Faturas</button></div>
           <ul id="resumo-vencimentos" class="resumo-lista"></ul>
+          <details class="previsao-avisos">
+            <summary>Alertas de vencimento e cartão</summary>
+            <div id="previsao-config" class="config-form">
+              <label>Vencimento<select id="alerta-prazo" class="form-select">
+                <option value="">Sem alerta</option><option value="0">Hoje</option><option value="1">1 dia</option>
+                <option value="3" selected>3 dias</option><option value="7">7 dias</option><option value="15">15 dias</option>
+              </select></label>
+              <label>Limite usado<select id="alerta-limite" class="form-select">
+                <option value="">Sem alerta</option><option value="50">50%</option><option value="70">70%</option>
+                <option value="80" selected>80%</option><option value="90">90%</option><option value="100">100%</option>
+              </select></label>
+            </div>
+            <ul id="resumo-alertas" class="resumo-lista"></ul>
+            <p id="resumo-alertas-vazio" class="muted" hidden>Nenhum alerta com essas preferências.</p>
+          </details>
+        </article>
+        <article id="previsao" class="panel">
+          <div class="panel-head"><div><h2>Projeção de saldo</h2><p>Estimativa com lançamentos futuros, recebimentos recorrentes e vencimentos cadastrados.</p></div></div>
+          <div class="config-form">
+            <label>Horizonte<select id="previsao-dias" class="form-select"><option value="7">7 dias</option><option value="15">15 dias</option><option value="30" selected>30 dias</option></select></label>
+            <label>Simular despesa hoje (R$)<input id="previsao-cenario" class="form-control" inputmode="decimal" maxlength="17" placeholder="0,00"></label>
+            <label class="previsao-negativas"><input id="previsao-negativas" class="form-check-input" type="checkbox"> Mostrar apenas dias negativos</label>
+          </div>
+          <p id="previsao-erro" class="text-danger" role="status"></p>
+          <p id="previsao-resultado" role="status"></p>
+          <div class="config-form">
+            <button id="previsao-csv" type="button" class="btn btn-sm btn-outline-secondary" disabled>Baixar projeção CSV</button>
+            <button id="previsao-ics" type="button" class="btn btn-sm btn-outline-secondary" disabled>Baixar agenda de vencimentos</button>
+          </div>
+          <div class="table-responsive previsao-tabela">
+            <table class="table align-middle"><thead><tr><th>Dia</th><th>Entradas previstas</th><th>Saídas previstas</th><th>Saldo previsto</th></tr></thead><tbody id="previsao-linhas"></tbody></table>
+          </div>
+          <p id="previsao-vazia" class="muted" hidden>Nenhum dia negativo no horizonte escolhido.</p>
         </article>
         <article class="panel resumo-evolucao">
           <div class="panel-head"><div><h2>Evolução mensal</h2><p id="resumo-serie"></p></div>
@@ -338,10 +371,11 @@
           <div id="futuras-planejadas" class="conjunto-faturas"></div>
         </article>
         <article id="conciliacao" class="panel">
-          <div class="panel-head"><div><h2>Conciliação de extratos</h2><p>Confira o CSV do banco e envie os lançamentos selecionados para Revisão.</p></div></div>
+          <div class="panel-head"><div><h2>Conciliação de extratos</h2><p>Confira o CSV ou OFX do banco e envie os lançamentos selecionados para Revisão.</p></div>
+            <button id="extrato-modelo" type="button" class="btn btn-sm btn-outline-secondary">Baixar modelo CSV</button></div>
           <form id="extrato-form" class="config-form">
             <label>Banco<select id="extrato-banco" class="form-select" required></select></label>
-            <label>Extrato CSV<input id="extrato-arquivo" type="file" accept=".csv,text/csv" class="form-control" required></label>
+            <label>Extrato CSV ou OFX<input id="extrato-arquivo" type="file" accept=".csv,.ofx,text/csv" class="form-control" required></label>
             <button id="extrato-ler" type="submit" class="btn btn-outline-secondary">Conferir arquivo</button>
           </form>
           <div id="extrato-previa" hidden>
@@ -392,10 +426,22 @@
             <summary>Consultar histórico e itens excluídos</summary>
             <button type="button" id="historico-recarregar" class="btn btn-sm btn-outline-secondary">Atualizar histórico</button>
             <p id="historico-status" class="muted" role="status"></p>
+            <label>Buscar no histórico<input id="historico-busca" class="form-control" type="search" placeholder="Descrição, banco, data ou valor"></label>
             <h3>Itens excluídos</h3>
             <ul id="historico-excluidos" class="historico-lista"></ul>
             <h3>Alterações recentes</h3>
             <ul id="historico-alteracoes" class="historico-lista"></ul>
+          </details>
+        </article>
+        <article class="panel">
+          <div class="panel-head"><div><h2>Assinaturas e cobranças</h2><p>Compare despesas repetidas com o mês anterior e confira possíveis cobranças duplicadas.</p></div></div>
+          <details id="assinaturas" class="historico-painel">
+            <summary>Conferir cobranças do mês selecionado</summary>
+            <label><input id="assinaturas-aumentos" class="form-check-input" type="checkbox"> Mostrar apenas aumentos</label>
+            <h3>Possíveis assinaturas</h3>
+            <ul id="assinaturas-lista" class="historico-lista"></ul>
+            <h3>Possíveis duplicatas</h3>
+            <ul id="assinaturas-parecidas" class="historico-lista"></ul>
           </details>
         </article>
         <article class="panel"><div class="panel-head"><div><h2>Atalho de voz no iPhone</h2><p>No Atalhos, use Ditar Texto, Codificar, Texto e Abrir URLs. Cole o endereço no bloco Texto e acrescente o ditado codificado. O lançamento chega como pendência em Revisão.</p></div></div>
@@ -426,6 +472,13 @@
       <label class="full" id="quitacao-box"><input type="checkbox" id="quitacao"> É pagamento de fatura</label>
     </div>
     <p id="fatura-alvo" class="original" hidden></p>
+    <details id="comprovantes" class="comprovantes" hidden>
+      <summary>Comprovantes</summary>
+      <label>Anexar foto ou PDF de até 2 MB<input id="comprovante-arquivo" class="form-control" type="file" accept=".pdf,.jpeg,.jpg,.png,.webp,.heic,.heif,application/pdf,image/jpeg,image/png,image/webp,image/heic,image/heif"></label>
+      <button id="comprovante-adicionar" type="button" class="btn btn-sm btn-outline-secondary">Anexar comprovante</button>
+      <p id="comprovante-status" class="muted" role="status"></p>
+      <ul id="comprovante-lista" class="historico-lista"></ul>
+    </details>
     <p class="text-danger" id="editor-erro" role="alert" hidden></p>
     <div id="envio-editor" class="progresso-envio" hidden>
       <div><span id="envio-editor-status" role="status"></span><strong id="envio-editor-percentual" aria-hidden="true"></strong></div>
@@ -497,7 +550,7 @@
     <div class="dialog-actions"><button id="conta-recuperacao-fechar" type="button" class="btn btn-outline-secondary">Fechar</button><button id="conta-recuperacao-copiar" type="button" class="btn btn-accent">Copiar código</button></div>
   </div>
 </dialog>
-<script type="module" src="./static/180213bf2b79/acesso.mjs"></script>
+<script type="module" src="./static/c57b8255ee72/acesso.mjs"></script>
 
 </body>
 </html>
