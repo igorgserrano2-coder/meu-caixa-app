@@ -8,11 +8,11 @@
 
   <meta name="robots" content="noindex, nofollow">
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="apple-touch-icon" href="./static/402d40302ced/icone-192.png">
-  <link rel="icon" href="./static/402d40302ced/icone-192.png">
-  <link rel="stylesheet" href="./static/402d40302ced/bootstrap.min.css">
-  <link rel="stylesheet" href="./static/402d40302ced/estilo.css">
-  <link rel="stylesheet" href="./static/402d40302ced/pages.css">
+  <link rel="apple-touch-icon" href="./static/18b92221a42a/icone-192.png">
+  <link rel="icon" href="./static/18b92221a42a/icone-192.png">
+  <link rel="stylesheet" href="./static/18b92221a42a/bootstrap.min.css">
+  <link rel="stylesheet" href="./static/18b92221a42a/estilo.css">
+  <link rel="stylesheet" href="./static/18b92221a42a/pages.css">
 
 </head>
 <body>
@@ -380,11 +380,13 @@
       <label>Tipo<select id="tipo" class="form-select"></select></label>
       <label>Valor (R$)<input id="valor" class="form-control" inputmode="decimal" maxlength="17" placeholder="0,00"></label>
       <label>Data<input id="dia" type="date" class="form-control" required></label>
-      <label>Forma de pagamento<select id="meio" class="form-select"></select></label>
-      <label>Banco ou cartão<select id="banco-selecao" class="form-select"></select></label>
+      <label id="meio-box">Forma de pagamento<select id="meio" class="form-select"></select></label>
+      <label id="banco-selecao-box">Banco ou cartão<select id="banco-selecao" class="form-select"></select></label>
       <label id="outro-banco" hidden>Nome do outro banco<input id="banco" class="form-control" maxlength="80"></label>
+      <label id="transferencia-origem-box" hidden>Banco de origem<select id="transferencia-origem" class="form-select"></select></label>
+      <label id="transferencia-destino-box" hidden>Banco de destino<select id="transferencia-destino" class="form-select"></select></label>
       <small id="aviso-banco" class="muted full" hidden></small>
-      <label>Categoria<input id="categoria" list="categorias" class="form-control" maxlength="60"></label>
+      <label id="categoria-box">Categoria<input id="categoria" list="categorias" class="form-control" maxlength="60"></label>
       <label id="parcelas-box" hidden>Parcelas<input id="parcelas" type="number" min="1" max="48" class="form-control" value="1"></label>
       <label class="full" id="quitacao-box"><input type="checkbox" id="quitacao"> É pagamento de fatura</label>
     </div>
@@ -460,7 +462,7 @@
     <div class="dialog-actions"><button id="conta-recuperacao-fechar" type="button" class="btn btn-outline-secondary">Fechar</button><button id="conta-recuperacao-copiar" type="button" class="btn btn-accent">Copiar código</button></div>
   </div>
 </dialog>
-<script type="module" src="./static/402d40302ced/acesso.mjs"></script>
+<script type="module" src="./static/18b92221a42a/acesso.mjs"></script>
 
 </body>
 </html>
