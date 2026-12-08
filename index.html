@@ -8,11 +8,11 @@
 
   <meta name="robots" content="noindex, nofollow">
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="apple-touch-icon" href="./static/ba28434fe12e/icone-192.png">
-  <link rel="icon" href="./static/ba28434fe12e/icone-192.png">
-  <link rel="stylesheet" href="./static/ba28434fe12e/bootstrap.min.css">
-  <link rel="stylesheet" href="./static/ba28434fe12e/estilo.css">
-  <link rel="stylesheet" href="./static/ba28434fe12e/pages.css">
+  <link rel="apple-touch-icon" href="./static/5b1014033527/icone-192.png">
+  <link rel="icon" href="./static/5b1014033527/icone-192.png">
+  <link rel="stylesheet" href="./static/5b1014033527/bootstrap.min.css">
+  <link rel="stylesheet" href="./static/5b1014033527/estilo.css">
+  <link rel="stylesheet" href="./static/5b1014033527/pages.css">
 
 </head>
 <body>
@@ -43,14 +43,14 @@
     <form id="acesso-form">
       <label for="acesso-usuario">Login</label>
       <input id="acesso-usuario" class="form-control" type="text" required maxlength="80" autocomplete="username" autocapitalize="none" spellcheck="false">
-      <label for="acesso-senha">Senha</label>
+      <label id="acesso-senha-rotulo" for="acesso-senha">Senha</label>
       <input id="acesso-senha" class="form-control" type="password" required maxlength="128" autocomplete="current-password">
       <div id="acesso-campos-cadastro" class="acesso-campos" hidden>
         <label for="acesso-confirmar">Confirmar senha</label>
         <input id="acesso-confirmar" class="form-control" type="password" autocomplete="new-password" maxlength="128">
         <div id="acesso-campos-ativacao" class="acesso-campos" hidden>
-          <label for="acesso-codigo">Código de ativação</label>
-          <input id="acesso-codigo" class="form-control" type="text" maxlength="64" autocomplete="off" autocapitalize="none" spellcheck="false">
+          <label id="acesso-codigo-rotulo" for="acesso-codigo">Código de ativação</label>
+          <input id="acesso-codigo" class="form-control" type="password" maxlength="64" autocomplete="off" autocapitalize="none" spellcheck="false">
         </div>
       </div>
       <label class="acesso-lembrar"><input id="acesso-lembrar" type="checkbox" class="form-check-input"> Manter conectado neste dispositivo</label>
@@ -58,7 +58,8 @@
       <button id="acesso-enviar" class="btn btn-accent" type="submit">Entrar</button>
     </form>
     <button id="acesso-alternar" class="btn btn-outline-secondary" type="button" hidden>Criar conta</button>
-    <button id="acesso-ativar" class="btn btn-outline-secondary" type="button">Ativar conta principal</button>
+    <button id="acesso-recuperar" class="btn btn-outline-secondary" type="button">Esqueci minha senha</button>
+    <button id="acesso-ativar" class="btn btn-outline-secondary" type="button" hidden>Ativar conta principal</button>
   </section>
 </main>
 <div id="caixa" data-api="https://script.google.com/macros/s/AKfycbyPcevqAFbwJQhDzen7lsd12zOxUrKj3V6vvUYOb-4bUsub5N_Vj7Szr6pcW5pVDgaX/exec" data-demo="nao" hidden>
@@ -91,6 +92,7 @@
           <div class="paletas acesso-menu-acoes">
             <strong id="conta-usuario"></strong>
             <button type="button" class="btn btn-outline-secondary" id="conta-alterar">Alterar senha</button>
+            <button type="button" class="btn btn-outline-secondary" id="conta-recuperacao">Código de recuperação</button>
             <button type="button" class="btn btn-outline-secondary" id="conta-sair"><svg class="icon" aria-hidden="true"><use href="#i-exit"></use></svg> Sair</button>
             <p id="conta-erro" class="text-danger" role="alert" hidden></p>
             <p id="conta-status" class="muted" role="status" hidden></p>
@@ -439,7 +441,24 @@
     <div class="dialog-actions"><button id="conta-senha-cancelar" type="button" class="btn btn-outline-secondary">Cancelar</button><button id="conta-senha-salvar" type="submit" class="btn btn-accent">Salvar senha</button></div>
   </form>
 </dialog>
-<script type="module" src="./static/ba28434fe12e/acesso.mjs"></script>
+<dialog id="conta-recuperacao-dialogo" aria-labelledby="conta-recuperacao-titulo">
+  <div class="dialog-head"><h2 id="conta-recuperacao-titulo">Código de recuperação</h2></div>
+  <form id="conta-recuperacao-form" class="acesso-campos">
+    <p>Guarde o código para redefinir sua senha caso você a esqueça. Ao gerar um novo código, o anterior perde a validade.</p>
+    <label for="conta-recuperacao-senha">Senha atual</label>
+    <input id="conta-recuperacao-senha" class="form-control" type="password" required autocomplete="current-password" maxlength="128">
+    <p id="conta-recuperacao-erro" class="text-danger" role="alert" hidden></p>
+    <div class="dialog-actions"><button id="conta-recuperacao-cancelar" type="button" class="btn btn-outline-secondary">Cancelar</button><button id="conta-recuperacao-gerar" type="submit" class="btn btn-accent">Gerar código</button></div>
+  </form>
+  <div id="conta-recuperacao-resultado" class="acesso-campos" hidden>
+    <p>Salve o código em um local seguro. Ele só aparece aqui e pode ser usado uma vez.</p>
+    <label for="conta-recuperacao-codigo">Seu código</label>
+    <input id="conta-recuperacao-codigo" class="form-control" type="text" readonly autocomplete="off" spellcheck="false">
+    <p id="conta-recuperacao-status" role="status" hidden></p>
+    <div class="dialog-actions"><button id="conta-recuperacao-fechar" type="button" class="btn btn-outline-secondary">Fechar</button><button id="conta-recuperacao-copiar" type="button" class="btn btn-accent">Copiar código</button></div>
+  </div>
+</dialog>
+<script type="module" src="./static/5b1014033527/acesso.mjs"></script>
 
 </body>
 </html>
