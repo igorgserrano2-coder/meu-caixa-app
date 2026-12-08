@@ -8,11 +8,11 @@
 
   <meta name="robots" content="noindex, nofollow">
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="apple-touch-icon" href="./static/c0bdd36e02e5/icone-192.png">
-  <link rel="icon" href="./static/c0bdd36e02e5/icone-192.png">
-  <link rel="stylesheet" href="./static/c0bdd36e02e5/bootstrap.min.css">
-  <link rel="stylesheet" href="./static/c0bdd36e02e5/estilo.css">
-  <link rel="stylesheet" href="./static/c0bdd36e02e5/pages.css">
+  <link rel="apple-touch-icon" href="./static/daa8eb74f970/icone-192.png">
+  <link rel="icon" href="./static/daa8eb74f970/icone-192.png">
+  <link rel="stylesheet" href="./static/daa8eb74f970/bootstrap.min.css">
+  <link rel="stylesheet" href="./static/daa8eb74f970/estilo.css">
+  <link rel="stylesheet" href="./static/daa8eb74f970/pages.css">
 
 </head>
 <body>
@@ -158,6 +158,18 @@
       </section>
 
       <section id="graficos" class="data-layout graficos">
+        <article class="panel resumo-liquido" aria-labelledby="resumo-fluxo-titulo">
+          <div class="panel-head">
+            <div><h2 id="resumo-fluxo-titulo">Resultado do período</h2><p>Entradas menos despesas</p></div>
+            <button type="button" id="resumo-ver-movimentos" class="btn btn-sm btn-outline-secondary" disabled>Ver relatório</button>
+          </div>
+          <div id="resumo-fluxo" class="fluxo-painel"></div>
+        </article>
+        <article class="panel resumo-agenda">
+          <div class="panel-head"><div><h2>Próximos vencimentos</h2><p>Boletos e faturas em aberto nos próximos 30 dias</p></div>
+            <button type="button" class="btn btn-sm btn-outline-secondary" id="resumo-ver-faturas">Central de Faturas</button></div>
+          <ul id="resumo-vencimentos" class="resumo-lista"></ul>
+        </article>
         <article class="panel resumo-evolucao">
           <div class="panel-head"><div><h2>Evolução mensal</h2><p id="resumo-serie"></p></div>
             <select id="grafico-metrica" class="form-select" aria-label="Valores no gráfico mensal"><option value="fluxo">Entradas e despesas</option><option value="saldo">Saldo</option></select>
@@ -165,10 +177,9 @@
           <div class="legenda" id="legenda-meses"><span class="value-in">● Entradas</span><span class="value-out">● Despesas</span></div>
           <div id="grafico-meses" class="grafico-meses"></div>
         </article>
-        <article class="panel resumo-agenda">
-          <div class="panel-head"><div><h2>Próximos vencimentos</h2><p>Boletos e faturas em aberto nos próximos 30 dias</p></div>
-            <button type="button" class="btn btn-sm btn-outline-secondary" id="resumo-ver-faturas">Central de Faturas</button></div>
-          <ul id="resumo-vencimentos" class="resumo-lista"></ul>
+        <article class="panel resumo-contas">
+          <div class="panel-head"><div><h2>Contas e carteira</h2><p>Saldos registrados hoje</p></div><button type="button" class="btn btn-sm btn-outline-secondary" data-view="bancos">Ver bancos</button></div>
+          <ul id="resumo-saldos" class="resumo-lista"></ul>
         </article>
         <section class="panel resumo-composicao">
           <div class="panel-head"><div><h2>Composição do período</h2></div>
@@ -180,14 +191,6 @@
             <div><h3>De onde veio o dinheiro</h3><div id="grafico-entradas"></div></div>
           </div>
         </section>
-        <article class="panel resumo-liquido">
-          <div class="panel-head"><div><h2>Movimento líquido</h2><p>Entradas menos despesas por intervalo</p></div></div>
-          <div id="resumo-fluxo" class="report-groups"></div>
-        </article>
-        <article class="panel resumo-contas">
-          <div class="panel-head"><div><h2>Contas e carteira</h2><p>Saldos registrados hoje</p></div><button type="button" class="btn btn-sm btn-outline-secondary" data-view="bancos">Ver bancos</button></div>
-          <ul id="resumo-saldos" class="resumo-lista"></ul>
-        </article>
       </section>
 
       <section id="relatorio" class="panel relatorio-v2" hidden>
@@ -457,7 +460,7 @@
     <div class="dialog-actions"><button id="conta-recuperacao-fechar" type="button" class="btn btn-outline-secondary">Fechar</button><button id="conta-recuperacao-copiar" type="button" class="btn btn-accent">Copiar código</button></div>
   </div>
 </dialog>
-<script type="module" src="./static/c0bdd36e02e5/acesso.mjs"></script>
+<script type="module" src="./static/daa8eb74f970/acesso.mjs"></script>
 
 </body>
 </html>
