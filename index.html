@@ -8,11 +8,11 @@
 
   <meta name="robots" content="noindex, nofollow">
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="apple-touch-icon" href="./static/c57b8255ee72/icone-192.png">
-  <link rel="icon" href="./static/c57b8255ee72/icone-192.png">
-  <link rel="stylesheet" href="./static/c57b8255ee72/bootstrap.min.css">
-  <link rel="stylesheet" href="./static/c57b8255ee72/estilo.css">
-  <link rel="stylesheet" href="./static/c57b8255ee72/pages.css">
+  <link rel="apple-touch-icon" href="./static/d6e376b5d21c/icone-192.png">
+  <link rel="icon" href="./static/d6e376b5d21c/icone-192.png">
+  <link rel="stylesheet" href="./static/d6e376b5d21c/bootstrap.min.css">
+  <link rel="stylesheet" href="./static/d6e376b5d21c/estilo.css">
+  <link rel="stylesheet" href="./static/d6e376b5d21c/pages.css">
 
 </head>
 <body>
@@ -185,24 +185,6 @@
             <p id="resumo-alertas-vazio" class="muted" hidden>Nenhum alerta com essas preferências.</p>
           </details>
         </article>
-        <article id="previsao" class="panel">
-          <div class="panel-head"><div><h2>Projeção de saldo</h2><p>Estimativa com lançamentos futuros, recebimentos recorrentes e vencimentos cadastrados.</p></div></div>
-          <div class="config-form">
-            <label>Horizonte<select id="previsao-dias" class="form-select"><option value="7">7 dias</option><option value="15">15 dias</option><option value="30" selected>30 dias</option></select></label>
-            <label>Simular despesa hoje (R$)<input id="previsao-cenario" class="form-control" inputmode="decimal" maxlength="17" placeholder="0,00"></label>
-            <label class="previsao-negativas"><input id="previsao-negativas" class="form-check-input" type="checkbox"> Mostrar apenas dias negativos</label>
-          </div>
-          <p id="previsao-erro" class="text-danger" role="status"></p>
-          <p id="previsao-resultado" role="status"></p>
-          <div class="config-form">
-            <button id="previsao-csv" type="button" class="btn btn-sm btn-outline-secondary" disabled>Baixar projeção CSV</button>
-            <button id="previsao-ics" type="button" class="btn btn-sm btn-outline-secondary" disabled>Baixar agenda de vencimentos</button>
-          </div>
-          <div class="table-responsive previsao-tabela">
-            <table class="table align-middle"><thead><tr><th>Dia</th><th>Entradas previstas</th><th>Saídas previstas</th><th>Saldo previsto</th></tr></thead><tbody id="previsao-linhas"></tbody></table>
-          </div>
-          <p id="previsao-vazia" class="muted" hidden>Nenhum dia negativo no horizonte escolhido.</p>
-        </article>
         <article class="panel resumo-evolucao">
           <div class="panel-head"><div><h2>Evolução mensal</h2><p id="resumo-serie"></p></div>
             <select id="grafico-metrica" class="form-select" aria-label="Valores no gráfico mensal"><option value="fluxo">Entradas e despesas</option><option value="saldo">Saldo</option></select>
@@ -252,6 +234,25 @@
           <table class="table align-middle entry-table mb-0"><thead><tr><th id="coluna-selecao" class="col-selecao" hidden><input id="selecionar-lancamentos" type="checkbox" aria-label="Selecionar todos os lançamentos exibidos"></th><th class="col-descricao">Descrição</th><th class="col-data">Data</th><th class="col-pagamento">Pagamento</th><th class="value-col">Valor</th><th aria-label="Ações"></th></tr></thead><tbody id="linhas"></tbody></table>
         </div>
         <div class="empty" id="lista-vazia" hidden><span class="empty-icon"><svg class="icon" aria-hidden="true"><use href="#i-table"></use></svg></span><strong>Nenhum lançamento encontrado</strong><p id="lista-vazia-ajuda"></p></div>
+      </section>
+
+      <section id="previsao" class="panel" aria-labelledby="previsao-titulo">
+        <div class="panel-head"><div><h2 id="previsao-titulo">Projeção de saldo</h2><p>Estimativa com lançamentos futuros, recebimentos recorrentes e vencimentos cadastrados.</p></div></div>
+        <div class="config-form">
+          <label>Horizonte<select id="previsao-dias" class="form-select"><option value="7">7 dias</option><option value="15">15 dias</option><option value="30" selected>30 dias</option></select></label>
+          <label>Simular despesa hoje (R$)<input id="previsao-cenario" class="form-control" inputmode="decimal" maxlength="17" placeholder="0,00"></label>
+          <label class="previsao-negativas"><input id="previsao-negativas" class="form-check-input" type="checkbox"> Mostrar apenas dias negativos</label>
+        </div>
+        <p id="previsao-erro" class="text-danger" role="status"></p>
+        <p id="previsao-resultado" role="status"></p>
+        <div class="config-form">
+          <button id="previsao-csv" type="button" class="btn btn-sm btn-outline-secondary" disabled>Baixar projeção CSV</button>
+          <button id="previsao-ics" type="button" class="btn btn-sm btn-outline-secondary" disabled>Baixar agenda de vencimentos</button>
+        </div>
+        <div class="table-responsive previsao-tabela">
+          <table class="table align-middle"><thead><tr><th>Dia</th><th>Entradas previstas</th><th>Saídas previstas</th><th>Saldo previsto</th></tr></thead><tbody id="previsao-linhas"></tbody></table>
+        </div>
+        <p id="previsao-vazia" class="muted" hidden>Nenhum dia negativo no horizonte escolhido.</p>
       </section>
 
       <section id="revisao" class="panel" hidden>
@@ -550,7 +551,7 @@
     <div class="dialog-actions"><button id="conta-recuperacao-fechar" type="button" class="btn btn-outline-secondary">Fechar</button><button id="conta-recuperacao-copiar" type="button" class="btn btn-accent">Copiar código</button></div>
   </div>
 </dialog>
-<script type="module" src="./static/c57b8255ee72/acesso.mjs"></script>
+<script type="module" src="./static/d6e376b5d21c/acesso.mjs"></script>
 
 </body>
 </html>
