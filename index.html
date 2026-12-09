@@ -7,12 +7,14 @@
   <title>Meu Caixa · Finanças pessoais</title>
 
   <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="script-src 'self' https://cdn.jsdelivr.net; object-src 'none'; base-uri 'none'; form-action 'none'">
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="apple-touch-icon" href="./static/5996ec75c2a8/icone-192.png">
-  <link rel="icon" href="./static/5996ec75c2a8/icone-192.png">
-  <link rel="stylesheet" href="./static/5996ec75c2a8/bootstrap.min.css">
-  <link rel="stylesheet" href="./static/5996ec75c2a8/estilo.css">
-  <link rel="stylesheet" href="./static/5996ec75c2a8/pages.css">
+  <link rel="apple-touch-icon" href="./static/cfc94001864f/icone-192.png">
+  <link rel="icon" href="./static/cfc94001864f/icone-192.png">
+  <link rel="stylesheet" href="./static/cfc94001864f/bootstrap.min.css">
+  <link rel="stylesheet" href="./static/cfc94001864f/estilo.css">
+  <link rel="stylesheet" href="./static/cfc94001864f/pages.css">
 
 </head>
 <body>
@@ -35,7 +37,7 @@
   <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/></symbol>
 </svg>
 
-<main id="acesso" class="acesso" aria-labelledby="acesso-titulo" >
+<main id="acesso" class="acesso" aria-labelledby="acesso-titulo" hidden>
   <section class="acesso-card">
     <div class="brand acesso-brand"><span class="brand-icon"><svg class="icon" aria-hidden="true"><use href="#i-wallet"></use></svg></span><span>Meu Caixa <small>Finanças pessoais</small></span></div>
     <h1 id="acesso-titulo">Entrar</h1>
@@ -53,7 +55,10 @@
           <input id="acesso-codigo" class="form-control" type="password" maxlength="64" autocomplete="off" autocapitalize="none" spellcheck="false">
         </div>
       </div>
-      <label class="acesso-lembrar"><input id="acesso-lembrar" type="checkbox" class="form-check-input"> Manter conectado neste dispositivo</label>
+      <div id="acesso-fator-box" class="acesso-campos" hidden>
+        <label for="acesso-fator">Código do autenticador ou código reserva</label>
+        <input id="acesso-fator" class="form-control" maxlength="16" autocomplete="one-time-code" autocapitalize="none" spellcheck="false">
+      </div>
       <p id="acesso-erro" class="text-danger" role="alert" hidden></p>
       <button id="acesso-enviar" class="btn btn-accent" type="submit">Entrar</button>
     </form>
@@ -91,6 +96,7 @@
           <div class="paletas acesso-menu-acoes">
             <strong id="conta-usuario"></strong>
             <button type="button" class="btn btn-outline-secondary" id="conta-alterar">Alterar senha</button>
+            <button type="button" class="btn btn-outline-secondary" id="conta-2fa">Verificação em duas etapas</button>
             <button type="button" class="btn btn-outline-secondary" id="conta-recuperacao">Código de recuperação</button>
             <button type="button" class="btn btn-outline-secondary" id="conta-sair"><svg class="icon" aria-hidden="true"><use href="#i-exit"></use></svg> Sair</button>
             <p id="conta-erro" class="text-danger" role="alert" hidden></p>
@@ -276,13 +282,13 @@
             <label>Cálculo do saldo<select id="conta-saldo-modo" class="form-select"><option value="historico">Somar todos os lançamentos</option><option value="referencia">Partir de um saldo de referência</option></select></label>
             <label>Saldo inicial (R$)<input id="conta-saldo" class="form-control" inputmode="decimal" maxlength="17" placeholder="0,00" required></label>
             <label>Data do saldo inicial<input id="conta-data" class="form-control" type="date" min="1900-01-01" max="9999-12-31" required></label>
-            <fieldset class="config-form cores-banco">
-              <legend>Cores do banco</legend>
+            <div class="config-form cores-banco" role="group" aria-labelledby="cores-banco-titulo">
+              <h3 id="cores-banco-titulo">Cores do banco</h3>
               <label>Cor do nome<input id="conta-cor-nome" type="color" class="form-control form-control-color" value="#164640"></label>
               <label>Cor do fundo<input id="conta-cor-fundo" type="color" class="form-control form-control-color" value="#f1f8f6"></label>
               <button id="conta-restaurar-cores" class="btn btn-outline-secondary btn-sm" type="button">Usar cores sugeridas</button>
               <div id="conta-previa-cor" class="previa-cor"><small class="muted">Prévia do cartão</small><strong id="conta-previa-nome" class="banco-nome">Seu banco</strong></div>
-            </fieldset>
+            </div>
             <label class="conta-credito"><input id="conta-credito" type="checkbox"> Tem cartão de crédito</label>
             <p id="conta-credito-aviso" class="text-danger explicacao-cartao" role="alert" hidden></p>
             <fieldset id="conta-cartao" class="config-form conta-cartao" hidden>
@@ -527,6 +533,10 @@
     <div class="dialog-head"><h2 id="conta-senha-titulo">Alterar senha</h2></div>
     <label for="conta-senha-atual">Senha atual</label>
     <input id="conta-senha-atual" class="form-control" type="password" required autocomplete="current-password" maxlength="128">
+    <div id="conta-senha-fator-box" class="acesso-campos" hidden>
+      <label for="conta-senha-fator">Código do autenticador ou código reserva</label>
+      <input id="conta-senha-fator" class="form-control" maxlength="16" autocomplete="one-time-code" spellcheck="false">
+    </div>
     <label for="conta-senha-nova">Nova senha</label>
     <input id="conta-senha-nova" class="form-control" type="password" required minlength="12" maxlength="128" autocomplete="new-password" aria-describedby="conta-senha-dica">
     <small id="conta-senha-dica" class="muted">Use pelo menos 12 caracteres.</small>
@@ -542,6 +552,10 @@
     <p>Guarde o código para redefinir sua senha caso você a esqueça. Ao gerar um novo código, o anterior perde a validade.</p>
     <label for="conta-recuperacao-senha">Senha atual</label>
     <input id="conta-recuperacao-senha" class="form-control" type="password" required autocomplete="current-password" maxlength="128">
+    <div id="conta-recuperacao-fator-box" class="acesso-campos" hidden>
+      <label for="conta-recuperacao-fator">Código do autenticador ou código reserva</label>
+      <input id="conta-recuperacao-fator" class="form-control" maxlength="16" autocomplete="one-time-code" spellcheck="false">
+    </div>
     <p id="conta-recuperacao-erro" class="text-danger" role="alert" hidden></p>
     <div class="dialog-actions"><button id="conta-recuperacao-cancelar" type="button" class="btn btn-outline-secondary">Cancelar</button><button id="conta-recuperacao-gerar" type="submit" class="btn btn-accent">Gerar código</button></div>
   </form>
@@ -553,7 +567,33 @@
     <div class="dialog-actions"><button id="conta-recuperacao-fechar" type="button" class="btn btn-outline-secondary">Fechar</button><button id="conta-recuperacao-copiar" type="button" class="btn btn-accent">Copiar código</button></div>
   </div>
 </dialog>
-<script type="module" src="./static/5996ec75c2a8/acesso.mjs"></script>
+<dialog id="conta-2fa-dialogo" aria-labelledby="conta-2fa-titulo">
+  <div class="dialog-head"><h2 id="conta-2fa-titulo">Verificação em duas etapas</h2></div>
+  <form id="conta-2fa-form" class="acesso-campos">
+    <p id="conta-2fa-instrucao"></p>
+    <div id="conta-2fa-senha-box" class="acesso-campos">
+      <label for="conta-2fa-senha">Senha atual</label>
+      <input id="conta-2fa-senha" class="form-control" type="password" autocomplete="current-password" maxlength="128">
+    </div>
+    <div id="conta-2fa-chave-box" class="acesso-campos" hidden>
+      <label for="conta-2fa-chave">Chave para adicionar no autenticador</label>
+      <input id="conta-2fa-chave" class="form-control" readonly autocomplete="off" spellcheck="false">
+    </div>
+    <div id="conta-2fa-fator-box" class="acesso-campos" hidden>
+      <label for="conta-2fa-fator">Código do autenticador ou código reserva</label>
+      <input id="conta-2fa-fator" class="form-control" maxlength="16" autocomplete="one-time-code" spellcheck="false">
+    </div>
+    <p id="conta-2fa-erro" class="text-danger" role="alert" hidden></p>
+    <div class="dialog-actions"><button id="conta-2fa-cancelar" type="button" class="btn btn-outline-secondary">Cancelar</button><button id="conta-2fa-enviar" type="submit" class="btn btn-accent">Continuar</button></div>
+  </form>
+  <div id="conta-2fa-reserva-box" class="acesso-campos" hidden>
+    <p>Guarde estes cinco códigos em local seguro. Cada código pode substituir o autenticador uma vez e só é exibido aqui.</p>
+    <label for="conta-2fa-reservas">Códigos reserva</label>
+    <textarea id="conta-2fa-reservas" class="form-control" rows="5" readonly autocomplete="off" spellcheck="false"></textarea>
+    <div class="dialog-actions"><button id="conta-2fa-fechar" type="button" class="btn btn-accent">Fechar</button></div>
+  </div>
+</dialog>
+<script type="module" src="./static/cfc94001864f/acesso.mjs"></script>
 
 </body>
 </html>
