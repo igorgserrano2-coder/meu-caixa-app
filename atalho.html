@@ -10,11 +10,11 @@
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="script-src 'self' https://cdn.jsdelivr.net; object-src 'none'; base-uri 'none'; form-action 'none'">
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="apple-touch-icon" href="./static/db29efe131cd/icone-192.png">
-  <link rel="icon" href="./static/db29efe131cd/icone-192.png">
-  <link rel="stylesheet" href="./static/db29efe131cd/bootstrap.min.css">
-  <link rel="stylesheet" href="./static/db29efe131cd/estilo.css">
-  <link rel="stylesheet" href="./static/db29efe131cd/pages.css">
+  <link rel="apple-touch-icon" href="./static/811168878f82/icone-192.png">
+  <link rel="icon" href="./static/811168878f82/icone-192.png">
+  <link rel="stylesheet" href="./static/811168878f82/bootstrap.min.css">
+  <link rel="stylesheet" href="./static/811168878f82/estilo.css">
+  <link rel="stylesheet" href="./static/811168878f82/pages.css">
 
 </head>
 <body>
@@ -394,7 +394,7 @@
             <button id="extrato-modelo" type="button" class="btn btn-sm btn-outline-secondary">Baixar modelo CSV</button></div>
           <form id="extrato-form" class="config-form">
             <label>Banco<select id="extrato-banco" class="form-select" required></select></label>
-            <label>Extrato CSV ou OFX<input id="extrato-arquivo" type="file" accept=".csv,.ofx,text/csv" class="form-control" required></label>
+            <label class="campo-arquivo">Extrato CSV ou OFX<input id="extrato-arquivo" type="file" accept=".csv,.ofx,text/csv" class="form-control" required></label>
             <button id="extrato-ler" type="submit" class="btn btn-outline-secondary">Conferir arquivo</button>
           </form>
           <div id="extrato-previa" hidden>
@@ -427,7 +427,7 @@
           <div class="config-form">
             <button type="button" id="backup" class="btn btn-outline-secondary"><svg class="icon" aria-hidden="true"><use href="#i-down"></use></svg> Baixar backup JSON</button>
             <button type="button" id="backup-planilha" class="btn btn-outline-secondary"><svg class="icon" aria-hidden="true"><use href="#i-down"></use></svg> Baixar planilha Excel</button>
-            <label>Importar backup JSON<input type="file" id="restaurar" accept=".json,application/json" class="form-control"></label>
+            <label class="campo-arquivo">Importar backup JSON<input type="file" id="restaurar" accept=".json,application/json" class="form-control"></label>
           </div>
           <details id="backup-automatico" class="gestao-detalhes">
             <summary>Cópias automáticas</summary>
@@ -677,7 +677,7 @@
     <div class="dialog-actions"><button id="conta-2fa-fechar" type="button" class="btn btn-accent">Fechar</button></div>
   </div>
 </dialog>
-<script type="module" src="./static/db29efe131cd/acesso.mjs"></script>
+<script type="module" src="./static/811168878f82/acesso.mjs"></script>
 
 </body>
 </html>
