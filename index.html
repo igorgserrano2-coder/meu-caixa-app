@@ -10,11 +10,11 @@
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="script-src 'self' https://cdn.jsdelivr.net; object-src 'none'; base-uri 'none'; form-action 'none'">
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="apple-touch-icon" href="./static/6aef989db72e/icone-192.png">
-  <link rel="icon" href="./static/6aef989db72e/icone-192.png">
-  <link rel="stylesheet" href="./static/6aef989db72e/bootstrap.min.css">
-  <link rel="stylesheet" href="./static/6aef989db72e/estilo.css">
-  <link rel="stylesheet" href="./static/6aef989db72e/pages.css">
+  <link rel="apple-touch-icon" href="./static/d19416bd1f25/icone-192.png">
+  <link rel="icon" href="./static/d19416bd1f25/icone-192.png">
+  <link rel="stylesheet" href="./static/d19416bd1f25/bootstrap.min.css">
+  <link rel="stylesheet" href="./static/d19416bd1f25/estilo.css">
+  <link rel="stylesheet" href="./static/d19416bd1f25/pages.css">
 
 </head>
 <body>
@@ -27,6 +27,8 @@
   <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 3v17h17M9 15v-3m5 3V8m5 7V5"/></symbol>
   <symbol id="i-exit" viewBox="0 0 24 24"><path d="M10 5H5v14h5m-1-7h12m-4-4 4 4-4 4"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.5"/></symbol>
+  <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="m3 3 18 18M10 6.2c.6-.1 1.3-.2 2-.2 6.4 0 10 6 10 6a17 17 0 0 1-3 3.4M6.4 7.8A17 17 0 0 0 2 12s3.6 6 10 6a11 11 0 0 0 4.3-.9"/></symbol>
   <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2m-7 9v3m-3 0h6"/></symbol>
   <symbol id="i-in" viewBox="0 0 24 24"><path d="M7 7l10 10m0-8v8H9"/></symbol>
   <symbol id="i-out" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></symbol>
@@ -46,10 +48,16 @@
       <label for="acesso-usuario">Login</label>
       <input id="acesso-usuario" class="form-control" type="text" required maxlength="80" autocomplete="username" autocapitalize="none" spellcheck="false">
       <label id="acesso-senha-rotulo" for="acesso-senha">Senha</label>
-      <input id="acesso-senha" class="form-control" type="password" required maxlength="128" autocomplete="current-password">
+      <div class="senha-campo">
+        <input id="acesso-senha" class="form-control" type="password" required maxlength="128" autocomplete="current-password">
+        <button type="button" class="senha-visibilidade" aria-controls="acesso-senha" aria-label="Mostrar senha" data-rotulo="senha"><svg class="icon" aria-hidden="true"><use href="#i-eye"></use></svg><svg class="icon" aria-hidden="true"><use href="#i-eye-off"></use></svg></button>
+      </div>
       <div id="acesso-campos-cadastro" class="acesso-campos" hidden>
         <label for="acesso-confirmar">Confirmar senha</label>
-        <input id="acesso-confirmar" class="form-control" type="password" autocomplete="new-password" maxlength="128">
+        <div class="senha-campo">
+          <input id="acesso-confirmar" class="form-control" type="password" autocomplete="new-password" maxlength="128">
+          <button type="button" class="senha-visibilidade" aria-controls="acesso-confirmar" aria-label="Mostrar confirmação da senha" data-rotulo="confirmação da senha"><svg class="icon" aria-hidden="true"><use href="#i-eye"></use></svg><svg class="icon" aria-hidden="true"><use href="#i-eye-off"></use></svg></button>
+        </div>
         <div id="acesso-campos-recuperacao" class="acesso-campos" hidden>
           <label for="acesso-codigo">Código de recuperação</label>
           <input id="acesso-codigo" class="form-control" type="password" maxlength="64" autocomplete="off" autocapitalize="none" spellcheck="false">
@@ -59,6 +67,7 @@
         <label for="acesso-fator">Código do autenticador ou código reserva</label>
         <input id="acesso-fator" class="form-control" maxlength="16" autocomplete="one-time-code" autocapitalize="none" spellcheck="false">
       </div>
+      <label id="acesso-lembrar-opcao" class="acesso-lembrar"><input id="acesso-lembrar" type="checkbox"> Manter-me conectado</label>
       <p id="acesso-erro" class="text-danger" role="alert" hidden></p>
       <button id="acesso-enviar" class="btn btn-accent" type="submit">Entrar</button>
     </form>
@@ -99,10 +108,11 @@
             <button type="button" class="btn btn-outline-secondary" id="conta-2fa">Verificação em duas etapas</button>
             <button type="button" class="btn btn-outline-secondary" id="conta-recuperacao">Código de recuperação</button>
             <button type="button" class="btn btn-outline-secondary" id="conta-sair"><svg class="icon" aria-hidden="true"><use href="#i-exit"></use></svg> Sair</button>
-            <p id="conta-erro" class="text-danger" role="alert" hidden></p>
+            <p id="menu-conta-erro" class="text-danger" role="alert" hidden></p>
             <p id="conta-status" class="muted" role="status" hidden></p>
           </div>
         </details>
+        <button type="button" class="btn btn-outline-secondary ajuda-botao" id="abrir-ajuda" aria-label="Guia do Meu Caixa" aria-haspopup="dialog" aria-controls="ajuda-dialogo">?</button>
       </div>
     </header>
     <div class="content">
@@ -527,6 +537,80 @@
     <div class="dialog-actions"><button id="futura-pagamento-cancelar" type="button" class="btn btn-outline-secondary">Cancelar</button><button class="btn btn-accent" type="submit">Marcar como paga</button></div>
   </form>
 </dialog>
+<dialog id="ajuda-dialogo" class="ajuda-dialogo" aria-labelledby="ajuda-titulo">
+  <div class="dialog-head ajuda-topo">
+    <h2 id="ajuda-titulo">Guia do Meu Caixa</h2>
+    <form method="dialog"><button class="btn btn-outline-secondary" aria-label="Fechar guia" autofocus><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button></form>
+  </div>
+  <div class="ajuda-conteudo">
+    <h3>Primeiros passos</h3>
+    <ol>
+      <li>Em <strong>Bancos</strong>, cadastre as contas que usa e confira como quer calcular o saldo de cada uma.</li>
+      <li>Toque em <strong>Novo lançamento</strong> para registrar uma entrada ou despesa. Também dá para digitar ou ditar uma frase no Resumo.</li>
+      <li>Abra <strong>Revisão</strong> para conferir os lançamentos pendentes. Depois de confirmar, eles aparecem nos totais do mês.</li>
+    </ol>
+    <details>
+      <summary>Resumo, gráficos e projeção</summary>
+      <div><p>Escolha o mês ou abra <strong>Filtros</strong> para consultar um intervalo e, se quiser, restringir por banco ou pagamento. Use <strong>Ver cálculo</strong> no saldo para conferir de onde vêm os valores.</p>
+        <p>Veja entradas, despesas, contas e próximos vencimentos. Na <strong>Evolução mensal</strong>, alterne entre entradas e despesas ou saldo. Confira a <strong>Projeção de saldo</strong> no fim da tela para simular uma despesa e baixar o CSV ou a agenda de vencimentos.</p>
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-view="inicio">Ir para Resumo</button></div>
+    </details>
+    <details>
+      <summary>Lançamento rápido por texto ou voz</summary>
+      <div><p>No Resumo, escreva uma frase como <strong>Abastecimento 50 reais no Pix Santander</strong> ou <strong>Recebi 200 reais no Pix Nubank</strong>. Para ditar, toque no microfone e permita o acesso quando solicitado. Use <strong>Salvar para revisão</strong> para pôr o lançamento na fila.</p>
+        <p>Se você configurou o Atalhos do iPhone para ditar e abrir o link com a frase, o próprio link envia o lançamento à fila. Tem que entrar na conta antes de revisar.</p></div>
+    </details>
+    <details>
+      <summary>Lançamentos, transferências e comprovantes</summary>
+      <div><p>Em <strong>Novo lançamento</strong>, selecione o tipo, preencha descrição, valor e data e escolha o pagamento e a conta. Para mover dinheiro entre contas, use <strong>Transferência</strong> e escolha origem e destino.</p>
+        <p>Abra um item em <strong>Lançamentos</strong> para editar, excluir ou anexar um comprovante em foto ou PDF de até 2 MB. Para apagar vários itens, marque as caixas, toque na lixeira e confira a lista na confirmação.</p>
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-view="lista">Ir para Lançamentos</button></div>
+    </details>
+    <details>
+      <summary>Revisar antes de confirmar</summary>
+      <div><p>Confira a descrição, o tipo, a data, o pagamento e a conta de cada item. Abra o lançamento se precisar corrigir algum campo. Selecione os itens prontos e confirme para incluí-los nos totais.</p>
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-view="revisao">Ir para Revisão</button></div>
+    </details>
+    <details>
+      <summary>Bancos, cartão de crédito e carteira</summary>
+      <div><p>Em <strong>Bancos</strong>, escolha se vai somar todo o histórico ou partir de um saldo de referência. Para usar o saldo de referência, informe o saldo de abertura e a data correta. Você pode editar a cor do nome e do fundo de cada banco.</p>
+        <p>Para cadastrar crédito, informe o limite, o fechamento e o vencimento. Se já tem parcelas de meses futuros, marque <strong>Informar faturas mês a mês</strong> e lance os valores por vencimento. Para uma nova compra no cartão, selecione <strong>Crédito</strong> e indique o número de parcelas. Use <strong>Simular compra</strong> para ver o efeito antes de lançar.</p>
+        <p><strong>Carteira</strong> reúne o dinheiro em espécie. Use o pagamento <strong>Dinheiro</strong> para registrar um valor na carteira. Para desativar uma conta, confirme em <strong>Excluir banco</strong>. Você pode restaurar o banco depois.</p>
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-view="bancos">Ir para Bancos</button></div>
+    </details>
+    <details>
+      <summary>Faturas e boletos</summary>
+      <div><p>Filtre <strong>Faturas</strong> por mês, banco e situação para conferir quanto está a pagar e quanto já foi pago. Use <strong>Registrar pagamento</strong> na fatura e indique a conta usada. A quitação baixa o saldo da conta e libera limite. A despesa da compra já consta nos lançamentos.</p>
+        <p>Boletos e contas futuras do mês aparecem na mesma tela. Cadastre, edite ou dê baixa nesses itens em <strong>Planejamento</strong>.</p>
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-view="faturas">Ir para Faturas</button></div>
+    </details>
+    <details>
+      <summary>Relatórios e exportação</summary>
+      <div><p>Em <strong>Relatórios</strong>, escolha <strong>Lançamentos</strong> ou <strong>Faturas</strong>. Para lançamentos, filtre por datas, tipo, banco, categoria e pagamento. Para faturas, escolha mês, banco e situação. Use as opções de CSV, PDF ou impressão para salvar o relatório filtrado.</p>
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-view="relatorios">Ir para Relatórios</button></div>
+    </details>
+    <details>
+      <summary>Planejamento, favoritos e orçamentos</summary>
+      <div><p>Em <strong>Contas futuras</strong>, informe a descrição, o valor, a data e o pagamento. Marque <strong>Repetir todo mês</strong> se necessário. Ao registrar o pagamento, informe a data efetiva para lançar a despesa naquele dia.</p>
+        <p>No editor de lançamentos, use <strong>Favoritar</strong> para reutilizar os dados ou <strong>Repetir mensalmente</strong> para gerar itens em Revisão. Em <strong>Orçamentos mensais</strong>, defina um limite por categoria e acompanhe os gastos. Veja valores recorrentes e aumentos em <strong>Assinaturas e cobranças</strong>.</p>
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-view="gestao">Ir para Planejamento</button></div>
+    </details>
+    <details>
+      <summary>Importar extrato e conferir saldo</summary>
+      <div><p>Em <strong>Planejamento → Conciliação de extratos</strong>, escolha o banco e o arquivo CSV ou OFX. Confira as linhas e marque as que quer levar para Revisão. Para comparar saldos, informe o valor e a data que constam no extrato.</p></div>
+    </details>
+    <details>
+      <summary>Backup, restauração e lixeira</summary>
+      <div><p>Em <strong>Planejamento → Backup e restauração</strong>, baixe o Excel para consulta ou o JSON para restaurar sua conta. Também é possível baixar ou restaurar uma cópia automática recente. Confira os dados apresentados antes de confirmar uma restauração.</p>
+        <p>Em <strong>Histórico e lixeira</strong>, encontre mudanças e recupere lançamentos ou contas futuras excluídos.</p></div>
+    </details>
+    <details>
+      <summary>Conta, segurança e aparência</summary>
+      <div><p>Use <strong>Conta</strong> para alterar senha, configurar verificação em duas etapas, gerar um código de recuperação ou sair. Guarde o código de recuperação em um lugar seguro. Em um dispositivo pessoal, marque <strong>Manter-me conectado</strong> para reabrir a sessão enquanto estiver válida.</p>
+        <p>Use <strong>Tema</strong> para escolher claro, escuro ou seguir o sistema. O menu <strong>Cores</strong> muda a paleta do aplicativo.</p></div>
+    </details>
+  </div>
+</dialog>
 <section id="relatorio-impresso" hidden></section>
 <dialog id="conta-senha-dialogo" aria-labelledby="conta-senha-titulo">
   <form id="conta-senha-form" class="acesso-campos">
@@ -593,7 +677,7 @@
     <div class="dialog-actions"><button id="conta-2fa-fechar" type="button" class="btn btn-accent">Fechar</button></div>
   </div>
 </dialog>
-<script type="module" src="./static/6aef989db72e/acesso.mjs"></script>
+<script type="module" src="./static/d19416bd1f25/acesso.mjs"></script>
 
 </body>
 </html>
