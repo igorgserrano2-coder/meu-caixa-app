@@ -10,11 +10,11 @@
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="script-src 'self' https://cdn.jsdelivr.net; object-src 'none'; base-uri 'none'; form-action 'none'">
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="apple-touch-icon" href="./static/9dce91c95857/icone-192.png">
-  <link rel="icon" href="./static/9dce91c95857/icone-192.png">
-  <link rel="stylesheet" href="./static/9dce91c95857/bootstrap.min.css">
-  <link rel="stylesheet" href="./static/9dce91c95857/estilo.css">
-  <link rel="stylesheet" href="./static/9dce91c95857/pages.css">
+  <link rel="apple-touch-icon" href="./static/15ff83dc38ac/icone-192.png">
+  <link rel="icon" href="./static/15ff83dc38ac/icone-192.png">
+  <link rel="stylesheet" href="./static/15ff83dc38ac/bootstrap.min.css">
+  <link rel="stylesheet" href="./static/15ff83dc38ac/estilo.css">
+  <link rel="stylesheet" href="./static/15ff83dc38ac/pages.css">
 
 </head>
 <body>
@@ -293,12 +293,24 @@
             <label>Cálculo do saldo<select id="conta-saldo-modo" class="form-select"><option value="historico">Somar todos os lançamentos</option><option value="referencia">Partir de um saldo de referência</option></select></label>
             <label>Saldo inicial (R$)<input id="conta-saldo" class="form-control" inputmode="decimal" maxlength="17" placeholder="0,00" required></label>
             <label>Data do saldo inicial<input id="conta-data" class="form-control" type="date" min="1900-01-01" max="9999-12-31" required></label>
-            <div class="config-form cores-banco" role="group" aria-labelledby="cores-banco-titulo">
-              <h3 id="cores-banco-titulo">Cores do banco</h3>
-              <label>Cor do nome<input id="conta-cor-nome" type="color" class="form-control form-control-color" value="#164640"></label>
-              <label>Cor do fundo<input id="conta-cor-fundo" type="color" class="form-control form-control-color" value="#f1f8f6"></label>
-              <button id="conta-restaurar-cores" class="btn btn-outline-secondary btn-sm" type="button">Usar cores sugeridas</button>
-              <div id="conta-previa-cor" class="previa-cor"><small class="muted">Prévia do cartão</small><strong id="conta-previa-nome" class="banco-nome">Seu banco</strong></div>
+            <div class="cores-banco-area">
+              <div class="cores-banco" role="group" aria-labelledby="cores-banco-titulo">
+                <div class="cores-banco-edicao">
+                  <h3 id="cores-banco-titulo">Cores do banco</h3>
+                  <div class="cores-banco-campos">
+                    <label>Cor do nome<input id="conta-cor-nome" type="color" class="form-control form-control-color" value="#164640"></label>
+                    <label>Cor do fundo<input id="conta-cor-fundo" type="color" class="form-control form-control-color" value="#f1f8f6"></label>
+                  </div>
+                  <button id="conta-restaurar-cores" class="btn btn-outline-secondary btn-sm" type="button">Usar cores sugeridas</button>
+                </div>
+                <figure class="cores-banco-previa">
+                  <figcaption class="muted">Prévia do cartão</figcaption>
+                  <div id="conta-previa-cor" class="previa-cor">
+                    <strong id="conta-previa-nome" class="banco-nome">Seu banco</strong>
+                    <dl class="previa-cor-saldo"><dt>Saldo hoje</dt><dd id="conta-previa-saldo">—</dd></dl>
+                  </div>
+                </figure>
+              </div>
             </div>
             <label class="conta-credito"><input id="conta-credito" type="checkbox"> Tem cartão de crédito</label>
             <p id="conta-credito-aviso" class="text-danger explicacao-cartao" role="alert" hidden></p>
@@ -692,7 +704,7 @@
     <div class="dialog-actions"><button id="conta-2fa-fechar" type="button" class="btn btn-accent">Fechar</button></div>
   </div>
 </dialog>
-<script type="module" src="./static/9dce91c95857/acesso.mjs"></script>
+<script type="module" src="./static/15ff83dc38ac/acesso.mjs"></script>
 
 </body>
 </html>
