@@ -10,11 +10,11 @@
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="script-src 'self' https://cdn.jsdelivr.net; object-src 'none'; base-uri 'none'; form-action 'none'">
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="apple-touch-icon" href="./static/8e9b2fa2cd69/icone-192.png">
-  <link rel="icon" href="./static/8e9b2fa2cd69/icone-192.png">
-  <link rel="stylesheet" href="./static/8e9b2fa2cd69/bootstrap.min.css">
-  <link rel="stylesheet" href="./static/8e9b2fa2cd69/estilo.css">
-  <link rel="stylesheet" href="./static/8e9b2fa2cd69/pages.css">
+  <link rel="apple-touch-icon" href="./static/8c73ae433ce5/icone-192.png">
+  <link rel="icon" href="./static/8c73ae433ce5/icone-192.png">
+  <link rel="stylesheet" href="./static/8c73ae433ce5/bootstrap.min.css">
+  <link rel="stylesheet" href="./static/8c73ae433ce5/estilo.css">
+  <link rel="stylesheet" href="./static/8c73ae433ce5/pages.css">
 
 </head>
 <body>
@@ -428,6 +428,8 @@
           <div class="config-form">
             <button type="button" id="backup" class="btn btn-outline-secondary"><svg class="icon" aria-hidden="true"><use href="#i-down"></use></svg> Baixar backup JSON</button>
             <button type="button" id="backup-planilha" class="btn btn-outline-secondary"><svg class="icon" aria-hidden="true"><use href="#i-down"></use></svg> Baixar planilha Excel</button>
+            <label class="backup-incluir-arquivos" ><input id="backup-incluir-comprovantes" type="checkbox" class="form-check-input"> Incluir comprovantes no backup JSON (até 15 MB)</label>
+            <p id="backup-arquivos-status" class="muted" role="status"></p>
             <label class="campo-arquivo">Importar backup JSON<input type="file" id="restaurar" accept=".json,application/json" class="form-control"></label>
           </div>
           <details id="backup-automatico" class="gestao-detalhes">
@@ -602,7 +604,8 @@
     </details>
     <details>
       <summary>Backup, restauração e lixeira</summary>
-      <div><p>Em <strong>Planejamento → Backup e restauração</strong>, baixe o Excel para consulta ou o JSON para restaurar sua conta. Também é possível baixar ou restaurar uma cópia automática recente. Confira os dados apresentados antes de confirmar uma restauração.</p>
+      <div><p>Em <strong>Planejamento → Backup e restauração</strong>, baixe o Excel para consulta ou o JSON para restaurar sua conta. Marque <strong>Incluir comprovantes no backup JSON</strong> para guardar também os anexos dos lançamentos. A opção vale para o download manual e aceita até 15 MB por backup.</p>
+        <p>Você também pode baixar ou restaurar uma cópia automática recente dos dados. Confira o resumo antes de confirmar uma restauração.</p>
         <p>Em <strong>Histórico e lixeira</strong>, encontre mudanças e recupere lançamentos ou contas futuras excluídos.</p></div>
     </details>
     <details>
@@ -678,7 +681,7 @@
     <div class="dialog-actions"><button id="conta-2fa-fechar" type="button" class="btn btn-accent">Fechar</button></div>
   </div>
 </dialog>
-<script type="module" src="./static/8e9b2fa2cd69/acesso.mjs"></script>
+<script type="module" src="./static/8c73ae433ce5/acesso.mjs"></script>
 
 </body>
 </html>
