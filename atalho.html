@@ -10,11 +10,11 @@
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="script-src 'self' https://cdn.jsdelivr.net; object-src 'none'; base-uri 'none'; form-action 'none'">
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="apple-touch-icon" href="./static/15ff83dc38ac/icone-192.png">
-  <link rel="icon" href="./static/15ff83dc38ac/icone-192.png">
-  <link rel="stylesheet" href="./static/15ff83dc38ac/bootstrap.min.css">
-  <link rel="stylesheet" href="./static/15ff83dc38ac/estilo.css">
-  <link rel="stylesheet" href="./static/15ff83dc38ac/pages.css">
+  <link rel="apple-touch-icon" href="./static/2f2e0eaea393/icone-192.png">
+  <link rel="icon" href="./static/2f2e0eaea393/icone-192.png">
+  <link rel="stylesheet" href="./static/2f2e0eaea393/bootstrap.min.css">
+  <link rel="stylesheet" href="./static/2f2e0eaea393/estilo.css">
+  <link rel="stylesheet" href="./static/2f2e0eaea393/pages.css">
 
 </head>
 <body>
@@ -297,17 +297,18 @@
               <div class="cores-banco" role="group" aria-labelledby="cores-banco-titulo">
                 <div class="cores-banco-edicao">
                   <h3 id="cores-banco-titulo">Cores do banco</h3>
-                  <div class="cores-banco-campos">
-                    <label>Cor do nome<input id="conta-cor-nome" type="color" class="form-control form-control-color" value="#164640"></label>
-                    <label>Cor do fundo<input id="conta-cor-fundo" type="color" class="form-control form-control-color" value="#f1f8f6"></label>
-                  </div>
+                  <p class="muted" id="cores-banco-instrucao">Clique no nome ou no fundo do cartão para mudar a cor.</p>
                   <button id="conta-restaurar-cores" class="btn btn-outline-secondary btn-sm" type="button">Usar cores sugeridas</button>
                 </div>
                 <figure class="cores-banco-previa">
                   <figcaption class="muted">Prévia do cartão</figcaption>
                   <div id="conta-previa-cor" class="previa-cor">
-                    <strong id="conta-previa-nome" class="banco-nome">Seu banco</strong>
+                    <label class="previa-cor-nome">
+                      <strong id="conta-previa-nome" class="banco-nome">Seu banco</strong>
+                      <input id="conta-cor-nome" type="color" value="#164640" aria-label="Mudar a cor do nome" title="Mudar a cor do nome" aria-describedby="cores-banco-instrucao">
+                    </label>
                     <dl class="previa-cor-saldo"><dt>Saldo hoje</dt><dd id="conta-previa-saldo">—</dd></dl>
+                    <input id="conta-cor-fundo" class="previa-cor-fundo" type="color" value="#f1f8f6" aria-label="Mudar a cor do fundo" title="Mudar a cor do fundo" aria-describedby="cores-banco-instrucao">
                   </div>
                 </figure>
               </div>
@@ -704,7 +705,7 @@
     <div class="dialog-actions"><button id="conta-2fa-fechar" type="button" class="btn btn-accent">Fechar</button></div>
   </div>
 </dialog>
-<script type="module" src="./static/15ff83dc38ac/acesso.mjs"></script>
+<script type="module" src="./static/2f2e0eaea393/acesso.mjs"></script>
 
 </body>
 </html>
