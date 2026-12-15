@@ -10,11 +10,11 @@
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="script-src 'self' https://cdn.jsdelivr.net; object-src 'none'; base-uri 'none'; form-action 'none'">
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="apple-touch-icon" href="./static/27604a854bf2/icone-192.png">
-  <link rel="icon" href="./static/27604a854bf2/icone-192.png">
-  <link rel="stylesheet" href="./static/27604a854bf2/bootstrap.min.css">
-  <link rel="stylesheet" href="./static/27604a854bf2/estilo.css">
-  <link rel="stylesheet" href="./static/27604a854bf2/pages.css">
+  <link rel="apple-touch-icon" href="./static/8563221eaa14/icone-192.png">
+  <link rel="icon" href="./static/8563221eaa14/icone-192.png">
+  <link rel="stylesheet" href="./static/8563221eaa14/bootstrap.min.css">
+  <link rel="stylesheet" href="./static/8563221eaa14/estilo.css">
+  <link rel="stylesheet" href="./static/8563221eaa14/pages.css">
 
 </head>
 <body>
@@ -287,6 +287,64 @@
       </section>
 
       <section id="investimentos" class="investimentos" hidden aria-label="Investimentos">
+  <article class="panel">
+  <div class="panel-head">
+    <div><h2>Carteira de investimentos</h2><p id="carteira-investimentos-status" role="status"></p></div>
+    <button id="investimento-novo" type="button" class="btn btn-accent">Nova aplicação</button>
+  </div>
+  <dl class="investimento-metricas carteira-investimentos-totais">
+    <div><dt>Posição acompanhada</dt><dd id="investimento-patrimonio">—</dd></div>
+    <div><dt>Resultado acumulado</dt><dd id="investimento-resultado">—</dd></div>
+    <div><dt>Proventos no mês</dt><dd id="investimento-proventos">—</dd></div>
+  </dl>
+  <div class="investimentos-historico">
+    <div class="investimento-topo">
+      <label>Exibir aplicações<select id="investimento-filtro" class="form-select"><option value="ativas">Ativas</option><option value="arquivadas">Arquivadas</option><option value="todas">Todas</option></select></label>
+      <button id="investimento-csv" type="button" class="btn btn-sm btn-outline-secondary">Baixar movimentações CSV</button>
+    </div>
+    <div id="investimento-ativos" class="investimentos-contas carteira-investimentos-ativos"></div>
+  </div>
+</article>
+<article class="panel">
+  <div class="panel-head">
+    <div><h2>Movimentações da carteira</h2><p>Use o mês do cabeçalho para consultar o histórico.</p></div>
+    <label>Aplicação<select id="investimento-filtro-historico" class="form-select"></select></label>
+  </div>
+  <div class="investimentos-historico">
+    <h3>Proventos dos últimos seis meses</h3>
+    <div id="investimento-proventos-serie" class="investimentos-evolucao"></div>
+    <h3>Registros do mês selecionado</h3>
+    <div id="investimento-historico"></div>
+  </div>
+</article>
+
+<dialog id="investimento-editor" aria-labelledby="investimento-editor-titulo">
+  <div class="panel-head"><h2 id="investimento-editor-titulo">Nova aplicação</h2><form method="dialog"><button class="btn btn-sm btn-outline-secondary" aria-label="Fechar cadastro da aplicação">Fechar</button></form></div>
+  <form id="investimento-form" class="investimento-form">
+    <label>Nome da aplicação<input id="investimento-nome" class="form-control" maxlength="80" required placeholder="Caixinha de emergência"></label>
+    <label>Tipo de investimento<select id="investimento-tipo" class="form-select"></select></label>
+    <label>Instituição<input id="investimento-instituicao" class="form-control" list="bancos" maxlength="80" placeholder="Nubank"></label>
+    <label>Código ou ticker<input id="investimento-codigo" class="form-control" maxlength="20" placeholder="Opcional"></label>
+    <label>Percentual do CDI (%)<input id="investimento-cdi" class="form-control" type="number" min="0.01" max="1000" step="0.01" placeholder="Só para aplicações atreladas ao CDI"></label>
+    <p class="muted">Se informar o CDI, o app estima o rendimento da aplicação usando as taxas diárias publicadas. Você pode atualizar a posição pelo extrato.</p>
+    <p id="investimento-erro" class="text-danger" role="alert" hidden></p>
+    <div class="investimento-topo"><button type="button" id="investimento-arquivar" class="btn btn-outline-secondary" hidden>Arquivar</button><button type="submit" class="btn btn-accent">Salvar aplicação</button></div>
+  </form>
+</dialog>
+
+<dialog id="investimento-mov-editor" aria-labelledby="investimento-mov-titulo">
+  <div class="panel-head"><h2 id="investimento-mov-titulo">Movimentação</h2><form method="dialog"><button class="btn btn-sm btn-outline-secondary" aria-label="Fechar movimentação">Fechar</button></form></div>
+  <form id="investimento-mov-form" class="investimento-form">
+    <label>Movimentação<select id="investimento-mov-tipo" class="form-select"></select></label>
+    <label>Data<input id="investimento-mov-dia" class="form-control" type="date" min="1900-01-01" required></label>
+    <label><span id="investimento-mov-valor-rotulo">Valor (R$)</span><input id="investimento-mov-valor" class="form-control" inputmode="decimal" maxlength="17" required></label>
+    <label id="investimento-mov-unidades-box" hidden>Quantidade de cotas ou ações<input id="investimento-mov-unidades" class="form-control" type="number" min="0" max="999999.999999" step="0.000001"></label>
+    <label>Observação<input id="investimento-mov-nota" class="form-control" maxlength="145"></label>
+    <p id="investimento-mov-ajuda" class="muted"></p>
+    <p id="investimento-mov-erro" class="text-danger" role="alert" hidden></p>
+    <div class="investimento-topo"><button type="button" id="investimento-mov-excluir" class="btn btn-outline-secondary" hidden>Excluir movimentação</button><button type="submit" class="btn btn-accent">Salvar movimentação</button></div>
+  </form>
+</dialog>
   <article class="panel">
     <div class="panel-head">
       <div><h2>Contas que rendem</h2><p id="investimentos-cdi" role="status"></p></div>
@@ -631,6 +689,7 @@
       <summary>Investimentos e conta que rende</summary>
       <div><p>Em <strong>Bancos</strong>, habilite <strong>A conta rende pelo CDI</strong> e preencha o percentual da sua conta. Informe um teto se o banco limitar o saldo que rende nessa taxa.</p>
         <p>Em <strong>Investimentos</strong>, confira as estimativas brutas com a última taxa divulgada pelo Banco Central. Use <strong>Registrar rendimento</strong> para lançar o valor líquido que entrou na conta, com a data do extrato. Esse crédito entra no saldo do banco e no histórico.</p>
+        <p>Use <strong>Nova aplicação</strong> para cadastrar caixinhas, títulos, fundos ou ações. Registre aportes, resgates e proventos pelo botão <strong>Movimentar</strong>. Informe o valor total da posição quando quiser conciliar com o extrato. Em aplicações com percentual do CDI, as estimativas seguem as taxas publicadas e partem do aporte ou da última posição informada.</p>
         <button type="button" class="btn btn-sm btn-outline-secondary" data-view="investimentos">Ir para Investimentos</button></div>
     </details>
     <details>
@@ -742,7 +801,7 @@
     <div class="dialog-actions"><button id="conta-2fa-fechar" type="button" class="btn btn-accent">Fechar</button></div>
   </div>
 </dialog>
-<script type="module" src="./static/27604a854bf2/acesso.mjs"></script>
+<script type="module" src="./static/8563221eaa14/acesso.mjs"></script>
 
 </body>
 </html>
