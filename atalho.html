@@ -10,11 +10,11 @@
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="script-src 'self' https://cdn.jsdelivr.net; object-src 'none'; base-uri 'none'; form-action 'none'">
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="apple-touch-icon" href="./static/17da9d4e05a1/icone-192.png">
-  <link rel="icon" href="./static/17da9d4e05a1/icone-192.png">
-  <link rel="stylesheet" href="./static/17da9d4e05a1/bootstrap.min.css">
-  <link rel="stylesheet" href="./static/17da9d4e05a1/estilo.css">
-  <link rel="stylesheet" href="./static/17da9d4e05a1/pages.css">
+  <link rel="apple-touch-icon" href="./static/27604a854bf2/icone-192.png">
+  <link rel="icon" href="./static/27604a854bf2/icone-192.png">
+  <link rel="stylesheet" href="./static/27604a854bf2/bootstrap.min.css">
+  <link rel="stylesheet" href="./static/27604a854bf2/estilo.css">
+  <link rel="stylesheet" href="./static/27604a854bf2/pages.css">
 
 </head>
 <body>
@@ -86,6 +86,7 @@
       <button data-view="bancos" class="nav-item"><svg class="icon" aria-hidden="true"><use href="#i-wallet"></use></svg> <span>Bancos</span></button>
       <button data-view="carteira" class="nav-item"><svg class="icon" aria-hidden="true"><use href="#i-wallet"></use></svg> <span>Carteira</span></button>
       <button data-view="faturas" class="nav-item"><svg class="icon" aria-hidden="true"><use href="#i-table"></use></svg> <span>Faturas</span></button>
+      <button data-view="investimentos" class="nav-item"><svg class="icon" aria-hidden="true"><use href="#i-chart"></use></svg> <span>Investimentos</span></button>
       <button data-view="gestao" class="nav-item"><svg class="icon" aria-hidden="true"><use href="#i-wallet"></use></svg> <span>Planejamento</span></button>
     </nav>
   </aside>
@@ -285,6 +286,28 @@
         <div id="pendentes"></div>
       </section>
 
+      <section id="investimentos" class="investimentos" hidden aria-label="Investimentos">
+  <article class="panel">
+    <div class="panel-head">
+      <div><h2>Contas que rendem</h2><p id="investimentos-cdi" role="status"></p></div>
+      <button type="button" class="btn btn-sm btn-outline-secondary" data-view="bancos">Configurar contas em Bancos</button>
+    </div>
+    <div id="investimentos-contas" class="investimentos-contas"></div>
+    <p class="muted investimentos-nota">Estimativas brutas com o saldo de hoje e CDI constante. O rendimento real depende dos dias úteis, das regras da conta e dos impostos.</p>
+  </article>
+  <article class="panel">
+    <div class="panel-head">
+      <div><h2>Rendimentos creditados</h2><p id="investimentos-total"></p></div>
+      <label>Banco<select id="investimentos-banco" class="form-select"></select></label>
+    </div>
+    <div class="investimentos-historico">
+      <h3>Últimos seis meses até o mês selecionado</h3>
+      <div id="investimentos-evolucao" class="investimentos-evolucao"></div>
+      <h3>Créditos do mês selecionado</h3>
+      <div id="investimentos-creditos"></div>
+    </div>
+  </article>
+</section>
       <section id="painel-bancos" hidden>
         <article class="panel cadastro-banco">
           <div class="panel-head"><div><h2 id="banco-titulo">Cadastrar banco</h2><p>Se informar uma referência, use o saldo de abertura da data escolhida.</p></div></div>
@@ -311,6 +334,13 @@
                     <input id="conta-cor-fundo" class="previa-cor-fundo" type="color" value="#f1f8f6" aria-label="Mudar a cor do fundo" title="Mudar a cor do fundo" aria-describedby="cores-banco-instrucao">
                   </div>
                 </figure>
+              </div>
+            </div>
+            <div id="conta-rendimentos-box" class="conta-rendimentos" hidden>
+              <label><input id="conta-rende" type="checkbox"> A conta rende pelo CDI</label>
+              <div id="conta-cdi-config" class="config-form" hidden>
+                <label>Percentual do CDI (%)<input id="conta-percentual-cdi" class="form-control" type="number" min="0.01" max="1000" step="0.01" placeholder="105" required></label>
+                <label>Saldo máximo que rende (R$)<input id="conta-teto-cdi" class="form-control" inputmode="decimal" maxlength="17" placeholder="Opcional"></label>
               </div>
             </div>
             <label class="conta-credito"><input id="conta-credito" type="checkbox"> Tem cartão de crédito</label>
@@ -598,6 +628,12 @@
         <button type="button" class="btn btn-sm btn-outline-secondary" data-view="revisao">Ir para Revisão</button></div>
     </details>
     <details>
+      <summary>Investimentos e conta que rende</summary>
+      <div><p>Em <strong>Bancos</strong>, habilite <strong>A conta rende pelo CDI</strong> e preencha o percentual da sua conta. Informe um teto se o banco limitar o saldo que rende nessa taxa.</p>
+        <p>Em <strong>Investimentos</strong>, confira as estimativas brutas com a última taxa divulgada pelo Banco Central. Use <strong>Registrar rendimento</strong> para lançar o valor líquido que entrou na conta, com a data do extrato. Esse crédito entra no saldo do banco e no histórico.</p>
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-view="investimentos">Ir para Investimentos</button></div>
+    </details>
+    <details>
       <summary>Bancos, cartão de crédito e carteira</summary>
       <div><p>Em <strong>Bancos</strong>, escolha se vai somar todo o histórico ou partir de um saldo de referência. Para usar o saldo de referência, informe o saldo de abertura e a data correta. Você pode editar a cor do nome e do fundo de cada banco.</p>
         <p>Informe o limite, o fechamento e o vencimento do cartão principal. Em <strong>Cartões adicionais</strong>, cadastre outros cartões do mesmo banco com seus próprios ciclos. Escolha se cada cartão tem limite próprio ou se todos usam o mesmo limite do banco. Faturas e parcelas anteriores ficam no cartão principal.</p>
@@ -706,7 +742,7 @@
     <div class="dialog-actions"><button id="conta-2fa-fechar" type="button" class="btn btn-accent">Fechar</button></div>
   </div>
 </dialog>
-<script type="module" src="./static/17da9d4e05a1/acesso.mjs"></script>
+<script type="module" src="./static/27604a854bf2/acesso.mjs"></script>
 
 </body>
 </html>
