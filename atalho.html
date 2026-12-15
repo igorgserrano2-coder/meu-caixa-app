@@ -10,11 +10,11 @@
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="script-src 'self' https://cdn.jsdelivr.net; object-src 'none'; base-uri 'none'; form-action 'none'">
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="apple-touch-icon" href="./static/13891c806dc6/icone-192.png">
-  <link rel="icon" href="./static/13891c806dc6/icone-192.png">
-  <link rel="stylesheet" href="./static/13891c806dc6/bootstrap.min.css">
-  <link rel="stylesheet" href="./static/13891c806dc6/estilo.css">
-  <link rel="stylesheet" href="./static/13891c806dc6/pages.css">
+  <link rel="apple-touch-icon" href="./static/d8abaacec0d5/icone-192.png">
+  <link rel="icon" href="./static/d8abaacec0d5/icone-192.png">
+  <link rel="stylesheet" href="./static/d8abaacec0d5/bootstrap.min.css">
+  <link rel="stylesheet" href="./static/d8abaacec0d5/estilo.css">
+  <link rel="stylesheet" href="./static/d8abaacec0d5/pages.css">
 
 </head>
 <body>
@@ -316,6 +316,14 @@
     <label>Aplicação<select id="investimento-filtro-historico" class="form-select"></select></label>
   </div>
   <div class="investimentos-historico">
+    <h3>Evolução mês a mês</h3>
+    <p class="muted investimento-referencia">O resultado desconta os aportes e inclui resgates e proventos. Selecione uma aplicação para corrigir a posição pelo extrato.</p>
+    <div class="table-responsive">
+      <table class="table investimento-mensal">
+        <thead><tr><th scope="col">Mês</th><th scope="col">Aportes</th><th scope="col">Resgates</th><th scope="col">Proventos</th><th scope="col">Posição</th><th scope="col">Resultado</th><th scope="col">Ações</th></tr></thead>
+        <tbody id="investimento-evolucao-mensal"></tbody>
+      </table>
+    </div>
     <h3>Proventos dos últimos seis meses</h3>
     <div id="investimento-proventos-serie" class="investimentos-evolucao"></div>
     <h3>Registros do mês selecionado</h3>
@@ -798,7 +806,7 @@
       <div><p>Em <strong>Bancos</strong>, habilite <strong>A conta rende pelo CDI</strong> e preencha o percentual da sua conta. Informe um teto se o banco limitar o saldo que rende nessa taxa.</p>
         <p>Em <strong>Investimentos</strong>, confira as estimativas brutas com a última taxa divulgada pelo Banco Central. Use <strong>Registrar rendimento</strong> para lançar o valor líquido que entrou na conta, com a data do extrato. Esse crédito entra no saldo do banco e no histórico.</p>
         <p>Use <strong>Nova aplicação</strong> para cadastrar caixinhas, títulos, fundos ou ações. O tipo escolhido define os campos do cadastro. Em <strong>Primeiro aporte</strong>, informe o valor e a data. Em ações, FIIs e ETFs, você também pode registrar o ticker e a quantidade comprada.</p>
-        <p>Em <strong>Movimentar</strong>, registre novos aportes, resgates, dividendos, JCP e rendimentos distribuídos. Use <strong>Atualização de posição</strong> para informar o total do extrato na data escolhida. Para aplicações com percentual do CDI, o app calcula o rendimento bruto a partir do aporte ou da posição informada. Prefixados, IPCA+ e cotações são acompanhados pela posição que você registrar.</p>
+        <p>Em <strong>Movimentar</strong>, registre novos aportes, resgates, dividendos, JCP e rendimentos distribuídos. Use <strong>Atualização de posição</strong> para informar o total do extrato na data escolhida. Para CDI, prefixados e IPCA+, o app calcula a evolução bruta a partir do aporte ou da posição informada. O IPCA entra após a divulgação. Selecione uma aplicação em <strong>Evolução mês a mês</strong> para corrigir a posição na data do extrato.</p>
         <p>Consulte posição, resultado, gráfico de proventos e movimentações por mês e aplicação. O histórico permite editar registros e baixar CSV. A opção <strong>Arquivar</strong> oculta a aplicação da lista de ativas e mantém seu histórico.</p>
         <button type="button" class="btn btn-sm btn-outline-secondary" data-view="investimentos">Ir para Investimentos</button></div>
     </details>
@@ -917,7 +925,7 @@
     <div class="dialog-actions"><button id="conta-2fa-fechar" type="button" class="btn btn-accent">Fechar</button></div>
   </div>
 </dialog>
-<script type="module" src="./static/13891c806dc6/acesso.mjs"></script>
+<script type="module" src="./static/d8abaacec0d5/acesso.mjs"></script>
 
 </body>
 </html>
