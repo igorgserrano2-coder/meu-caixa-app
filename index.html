@@ -772,19 +772,20 @@
     </ol>
     <details>
       <summary>Resumo, gráficos e projeção</summary>
-      <div><p>Escolha o mês ou abra <strong>Filtros</strong> para consultar um intervalo e, se quiser, restringir por banco ou pagamento. Use <strong>Ver cálculo</strong> no saldo para conferir de onde vêm os valores.</p>
-        <p>Veja entradas, despesas, contas e próximos vencimentos. Na <strong>Evolução mensal</strong>, alterne entre entradas e despesas ou saldo. Confira a <strong>Projeção de saldo</strong> no fim da tela para simular uma despesa e baixar o CSV ou a agenda de vencimentos.</p>
+      <div><p>Escolha o mês ou abra <strong>Filtros</strong> para consultar um intervalo e, se quiser, restringir por banco, categoria, pagamento ou tipo. Use <strong>Ver cálculo</strong> no saldo para conferir de onde vêm os valores.</p>
+        <p>Veja o resultado, as contas, o total que vence no mês e a agenda dos próximos 30 dias. Em <strong>Composição do período</strong>, agrupe entradas e despesas por categoria, pagamento ou banco e alterne entre rosca, pizza e barras.</p>
+        <p>Na <strong>Evolução mensal</strong>, alterne entre entradas e despesas ou saldo. Na <strong>Projeção de saldo</strong>, escolha o horizonte, simule uma despesa, confira o saldo por conta e baixe o CSV ou a agenda de vencimentos.</p>
         <button type="button" class="btn btn-sm btn-outline-secondary" data-view="inicio">Ir para Resumo</button></div>
     </details>
     <details>
       <summary>Lançamento rápido por texto ou voz</summary>
       <div><p>No Resumo, escreva uma frase como <strong>Abastecimento 50 reais no Pix Santander</strong> ou <strong>Recebi 200 reais no Pix Nubank</strong>. Para ditar, toque no microfone e permita o acesso quando solicitado. Use <strong>Salvar para revisão</strong> para pôr o lançamento na fila.</p>
-        <p>Se você configurou o Atalhos do iPhone para ditar e abrir o link com a frase, o próprio link envia o lançamento à fila. Tem que entrar na conta antes de revisar.</p></div>
+        <p>No iPhone, copie o endereço em <strong>Planejamento → Atalho de voz no iPhone</strong>. No app Atalhos, use <strong>Ditar Texto</strong>, <strong>Codificar</strong>, <strong>Texto</strong> e <strong>Abrir URLs</strong>. No bloco Texto, cole o endereço e acrescente o ditado codificado. Ao abrir o link, a frase é enviada para Revisão.</p></div>
     </details>
     <details>
       <summary>Lançamentos, transferências e comprovantes</summary>
       <div><p>Em <strong>Novo lançamento</strong>, selecione o tipo, preencha descrição, valor e data e escolha o pagamento e a conta. Para mover dinheiro entre contas, use <strong>Transferência</strong> e escolha origem e destino.</p>
-        <p>Abra um item em <strong>Lançamentos</strong> para editar, excluir ou anexar um comprovante em foto ou PDF de até 2 MB. Para apagar vários itens, marque as caixas, toque na lixeira e confira a lista na confirmação.</p>
+        <p>Use <strong>Buscar lançamento</strong> para localizar registros do mês. Abra um item para editar, excluir ou anexar uma imagem ou PDF de até 2 MB por arquivo. Para apagar vários itens, marque as caixas, toque na lixeira e confira a lista na confirmação.</p>
         <button type="button" class="btn btn-sm btn-outline-secondary" data-view="lista">Ir para Lançamentos</button></div>
     </details>
     <details>
@@ -793,23 +794,26 @@
         <button type="button" class="btn btn-sm btn-outline-secondary" data-view="revisao">Ir para Revisão</button></div>
     </details>
     <details>
-      <summary>Investimentos e conta que rende</summary>
+      <summary>Investimentos, proventos e contas que rendem</summary>
       <div><p>Em <strong>Bancos</strong>, habilite <strong>A conta rende pelo CDI</strong> e preencha o percentual da sua conta. Informe um teto se o banco limitar o saldo que rende nessa taxa.</p>
         <p>Em <strong>Investimentos</strong>, confira as estimativas brutas com a última taxa divulgada pelo Banco Central. Use <strong>Registrar rendimento</strong> para lançar o valor líquido que entrou na conta, com a data do extrato. Esse crédito entra no saldo do banco e no histórico.</p>
-        <p>Use <strong>Nova aplicação</strong> para cadastrar caixinhas, títulos, fundos ou ações e informar o valor e a data do primeiro aporte. Registre os próximos aportes, resgates e proventos pelo botão <strong>Movimentar</strong>. Informe o valor total da posição quando quiser conciliar com o extrato. Em aplicações com percentual do CDI, as estimativas seguem as taxas publicadas e partem do aporte ou da última posição informada.</p>
+        <p>Use <strong>Nova aplicação</strong> para cadastrar caixinhas, títulos, fundos ou ações. O tipo escolhido define os campos do cadastro. Em <strong>Primeiro aporte</strong>, informe o valor e a data. Em ações, FIIs e ETFs, você também pode registrar o ticker e a quantidade comprada.</p>
+        <p>Em <strong>Movimentar</strong>, registre novos aportes, resgates, dividendos, JCP e rendimentos distribuídos. Use <strong>Atualização de posição</strong> para informar o total do extrato na data escolhida. Para aplicações com percentual do CDI, o app calcula o rendimento bruto a partir do aporte ou da posição informada. Prefixados, IPCA+ e cotações são acompanhados pela posição que você registrar.</p>
+        <p>Consulte posição, resultado, gráfico de proventos e movimentações por mês e aplicação. O histórico permite editar registros e baixar CSV. A opção <strong>Arquivar</strong> oculta a aplicação da lista de ativas e mantém seu histórico.</p>
         <button type="button" class="btn btn-sm btn-outline-secondary" data-view="investimentos">Ir para Investimentos</button></div>
     </details>
     <details>
       <summary>Bancos, cartão de crédito e carteira</summary>
       <div><p>Em <strong>Bancos</strong>, escolha se vai somar todo o histórico ou partir de um saldo de referência. Para usar o saldo de referência, informe o saldo de abertura e a data correta. Você pode editar a cor do nome e do fundo de cada banco.</p>
         <p>Informe o limite, o fechamento e o vencimento do cartão principal. Em <strong>Cartões adicionais</strong>, cadastre outros cartões do mesmo banco com seus próprios ciclos. Escolha se cada cartão tem limite próprio ou se todos usam o mesmo limite do banco. Faturas e parcelas anteriores ficam no cartão principal.</p>
-        <p>Se todo o limite já usado pertence a um único ciclo, informe o valor e sua data de referência. O app calcula o vencimento com base no fechamento do cartão. Se o limite já usado está parcelado em várias faturas, marque <strong>Informar faturas mês a mês</strong> e lance os valores por vencimento. Para uma nova compra, selecione <strong>Crédito</strong>, escolha o cartão e informe o número de parcelas. Use <strong>Simular compra</strong> para ver o efeito no limite.</p>
+        <p>Se todo o limite já usado pertence a um único ciclo, informe o valor e sua data de referência. O app usa o ciclo em aberto na data de referência e mostra uma prévia do vencimento antes de salvar. Se o limite já usado está parcelado em várias faturas, marque <strong>Informar faturas mês a mês</strong> e lance os valores por vencimento.</p>
+        <p>Para uma nova compra, selecione <strong>Crédito</strong>, escolha o cartão e informe o número de parcelas. Compras no ciclo ainda aberto entram na fatura correspondente. As compras após o fechamento passam para o ciclo seguinte. Use <strong>Simular compra</strong> para conferir o vencimento e o efeito no limite.</p>
         <p><strong>Carteira</strong> reúne o dinheiro em espécie. Use o pagamento <strong>Dinheiro</strong> para registrar um valor na carteira. Para desativar uma conta, confirme em <strong>Excluir banco</strong>. Você pode restaurar o banco depois.</p>
         <button type="button" class="btn btn-sm btn-outline-secondary" data-view="bancos">Ir para Bancos</button></div>
     </details>
     <details>
       <summary>Faturas e boletos</summary>
-      <div><p>Filtre <strong>Faturas</strong> por mês, banco e situação para conferir quanto está a pagar e quanto já foi pago. Use <strong>Registrar pagamento</strong> na fatura e indique a conta usada. A quitação baixa o saldo da conta e libera limite. A despesa da compra já consta nos lançamentos.</p>
+      <div><p>Filtre <strong>Faturas</strong> por mês, banco e situação para conferir quanto está a pagar e quanto já foi pago. Use <strong>Registrar pagamento</strong> na fatura e confira o valor e a data. A quitação baixa o saldo da conta e libera limite. A despesa da compra já consta nos lançamentos.</p>
         <p>Use <strong>Adicionar encargos</strong> na fatura correspondente para lançar o total de juros, multa e IOF em um só registro. Informe a data da cobrança. Para consultar, editar ou excluir os encargos, abra a fatura na Central de Faturas. Se a quitação já foi lançada com um valor diferente do que você pagou, edite o registro existente em <strong>Lançamentos</strong>.</p>
         <p>Boletos e contas futuras do mês aparecem na mesma tela. Cadastre, edite ou dê baixa nesses itens em <strong>Planejamento</strong>.</p>
         <button type="button" class="btn btn-sm btn-outline-secondary" data-view="faturas">Ir para Faturas</button></div>
@@ -822,7 +826,7 @@
     <details>
       <summary>Planejamento, favoritos e orçamentos</summary>
       <div><p>Em <strong>Contas futuras</strong>, informe a descrição, o valor, a data e o pagamento. Marque <strong>Repetir todo mês</strong> se necessário. Ao registrar o pagamento, informe a data efetiva para lançar a despesa naquele dia.</p>
-        <p>No editor de lançamentos, use <strong>Favoritar</strong> para reutilizar os dados ou <strong>Repetir mensalmente</strong> para gerar itens em Revisão. Em <strong>Orçamentos mensais</strong>, defina um limite por categoria e acompanhe os gastos. Veja valores recorrentes e aumentos em <strong>Assinaturas e cobranças</strong>.</p>
+        <p>No editor de lançamentos, use <strong>Favoritar</strong> para reutilizar os dados ou <strong>Repetir mensalmente</strong> para gerar itens em Revisão. Em <strong>Orçamentos mensais</strong>, defina um limite por categoria e acompanhe os gastos. Veja despesas recorrentes, aumentos e possíveis duplicatas em <strong>Assinaturas e cobranças</strong>.</p>
         <button type="button" class="btn btn-sm btn-outline-secondary" data-view="gestao">Ir para Planejamento</button></div>
     </details>
     <details>
@@ -832,12 +836,17 @@
     <details>
       <summary>Backup, restauração e lixeira</summary>
       <div><p>Em <strong>Planejamento → Backup e restauração</strong>, baixe o Excel para consulta ou o JSON para restaurar sua conta. Marque <strong>Incluir comprovantes no backup JSON</strong> para guardar também os anexos dos lançamentos. A opção vale para o download manual e aceita até 15 MB por backup.</p>
-        <p>Você também pode baixar ou restaurar uma cópia automática recente dos dados. Confira o resumo antes de confirmar uma restauração.</p>
+        <p>Você também pode baixar ou restaurar uma cópia automática recente dos dados. O JSON inclui a carteira de investimentos. Confira o resumo antes de confirmar uma restauração.</p>
         <p>Em <strong>Histórico e lixeira</strong>, encontre mudanças e recupere lançamentos ou contas futuras excluídos.</p></div>
     </details>
     <details>
+      <summary>Calculadora</summary>
+      <div><p>Toque no botão redondo no canto inferior direito. Use as quatro operações e a tecla de porcentagem. O visor mostra a operação escolhida e, ao tocar em <strong>=</strong>, mantém a expressão junto com o resultado. Use <strong>C</strong> para limpar ou a tecla de apagar para corrigir o último dígito.</p></div>
+    </details>
+    <details>
       <summary>Conta, segurança e aparência</summary>
-      <div><p>Use <strong>Conta</strong> para alterar senha, configurar verificação em duas etapas, gerar um código de recuperação ou sair. Guarde o código de recuperação em um lugar seguro. Em um dispositivo pessoal, marque <strong>Manter-me conectado</strong> para reabrir a sessão enquanto estiver válida.</p>
+      <div><p>Na tela de entrada, use <strong>Criar conta</strong> para abrir uma carteira própria. O ícone de olho mostra ou oculta a senha. Se precisar recuperar o acesso, use <strong>Esqueci minha senha</strong> com o código de recuperação.</p>
+        <p>Use <strong>Conta</strong> para alterar senha, configurar verificação em duas etapas, gerar um código de recuperação ou sair. Guarde o código de recuperação em um lugar seguro. Em um dispositivo pessoal, marque <strong>Manter-me conectado</strong> para reabrir a sessão enquanto estiver válida.</p>
         <p>Use <strong>Tema</strong> para escolher claro, escuro ou seguir o sistema. O menu <strong>Cores</strong> muda a paleta do aplicativo.</p></div>
     </details>
   </div>
