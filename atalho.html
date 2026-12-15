@@ -10,11 +10,11 @@
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="script-src 'self' https://cdn.jsdelivr.net; object-src 'none'; base-uri 'none'; form-action 'none'">
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="apple-touch-icon" href="./static/150afd75eaa0/icone-192.png">
-  <link rel="icon" href="./static/150afd75eaa0/icone-192.png">
-  <link rel="stylesheet" href="./static/150afd75eaa0/bootstrap.min.css">
-  <link rel="stylesheet" href="./static/150afd75eaa0/estilo.css">
-  <link rel="stylesheet" href="./static/150afd75eaa0/pages.css">
+  <link rel="apple-touch-icon" href="./static/70a5954ae2d5/icone-192.png">
+  <link rel="icon" href="./static/70a5954ae2d5/icone-192.png">
+  <link rel="stylesheet" href="./static/70a5954ae2d5/bootstrap.min.css">
+  <link rel="stylesheet" href="./static/70a5954ae2d5/estilo.css">
+  <link rel="stylesheet" href="./static/70a5954ae2d5/pages.css">
 
 </head>
 <body>
@@ -613,7 +613,10 @@
       <h2 id="calculadora-titulo">Calculadora</h2>
       <button id="calculadora-fechar" type="button" class="btn btn-sm btn-outline-secondary" aria-label="Fechar calculadora"><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button>
     </div>
-    <output id="calculadora-visor" class="calculadora-visor" aria-label="Visor">0</output>
+    <div class="calculadora-visor">
+      <p id="calculadora-expressao" class="calculadora-expressao" aria-live="polite"></p>
+      <output id="calculadora-visor" class="calculadora-valor" aria-label="Visor">0</output>
+    </div>
     <div class="calculadora-teclas">
 
       <button type="button" class="btn btn-outline-secondary"
@@ -623,10 +626,10 @@
               data-calculadora="Backspace" aria-label="Apagar último dígito">⌫</button>
 
       <button type="button" class="btn btn-outline-secondary"
-              data-calculadora="%" aria-label="Porcentagem">%</button>
+              data-calculadora="%" aria-pressed="false" aria-label="Porcentagem">%</button>
 
       <button type="button" class="btn btn-outline-secondary"
-              data-calculadora="/" aria-label="Dividir">÷</button>
+              data-calculadora="/" aria-pressed="false" aria-label="Dividir">÷</button>
 
       <button type="button" class="btn btn-outline-secondary"
               data-calculadora="7">7</button>
@@ -638,7 +641,7 @@
               data-calculadora="9">9</button>
 
       <button type="button" class="btn btn-outline-secondary"
-              data-calculadora="*" aria-label="Multiplicar">×</button>
+              data-calculadora="*" aria-pressed="false" aria-label="Multiplicar">×</button>
 
       <button type="button" class="btn btn-outline-secondary"
               data-calculadora="4">4</button>
@@ -650,7 +653,7 @@
               data-calculadora="6">6</button>
 
       <button type="button" class="btn btn-outline-secondary"
-              data-calculadora="-" aria-label="Subtrair">−</button>
+              data-calculadora="-" aria-pressed="false" aria-label="Subtrair">−</button>
 
       <button type="button" class="btn btn-outline-secondary"
               data-calculadora="1">1</button>
@@ -662,7 +665,7 @@
               data-calculadora="3">3</button>
 
       <button type="button" class="btn btn-outline-secondary"
-              data-calculadora="+" aria-label="Somar">+</button>
+              data-calculadora="+" aria-pressed="false" aria-label="Somar">+</button>
 
       <button type="button" class="btn btn-outline-secondary calculadora-zero"
               data-calculadora="0">0</button>
@@ -896,7 +899,7 @@
     <div class="dialog-actions"><button id="conta-2fa-fechar" type="button" class="btn btn-accent">Fechar</button></div>
   </div>
 </dialog>
-<script type="module" src="./static/150afd75eaa0/acesso.mjs"></script>
+<script type="module" src="./static/70a5954ae2d5/acesso.mjs"></script>
 
 </body>
 </html>
