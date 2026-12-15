@@ -10,11 +10,11 @@
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="script-src 'self' https://cdn.jsdelivr.net; object-src 'none'; base-uri 'none'; form-action 'none'">
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="apple-touch-icon" href="./static/70a5954ae2d5/icone-192.png">
-  <link rel="icon" href="./static/70a5954ae2d5/icone-192.png">
-  <link rel="stylesheet" href="./static/70a5954ae2d5/bootstrap.min.css">
-  <link rel="stylesheet" href="./static/70a5954ae2d5/estilo.css">
-  <link rel="stylesheet" href="./static/70a5954ae2d5/pages.css">
+  <link rel="apple-touch-icon" href="./static/4c4a39c6b14e/icone-192.png">
+  <link rel="icon" href="./static/4c4a39c6b14e/icone-192.png">
+  <link rel="stylesheet" href="./static/4c4a39c6b14e/bootstrap.min.css">
+  <link rel="stylesheet" href="./static/4c4a39c6b14e/estilo.css">
+  <link rel="stylesheet" href="./static/4c4a39c6b14e/pages.css">
 
 </head>
 <body>
@@ -494,7 +494,14 @@
             </div>
           </div>
           <div id="grafico-faturas" class="grafico-faturas"></div>
-          <p id="faturas-sem-vencimento" class="muted faturas-nota" hidden></p>
+          <section id="faturas-sem-vencimento" class="faturas-sem-data" aria-labelledby="faturas-sem-vencimento-titulo" hidden>
+            <div class="faturas-sem-data-topo">
+              <h3 id="faturas-sem-vencimento-titulo">Limite usado sem mês de vencimento</h3>
+              <button type="button" class="btn btn-sm btn-outline-secondary" data-view="bancos">Ver bancos</button>
+            </div>
+            <ul id="faturas-sem-vencimento-lista"></ul>
+            <p class="muted">No cadastro do cartão, use “Informar faturas mês a mês” para vincular esses valores. Eles entram nos totais quando você informar o mês.</p>
+          </section>
         </article>
         <article class="panel painel-faturas">
           <div class="panel-head"><div><h2>Vencimentos do mês</h2><p id="faturas-contagem"></p></div></div>
@@ -899,7 +906,7 @@
     <div class="dialog-actions"><button id="conta-2fa-fechar" type="button" class="btn btn-accent">Fechar</button></div>
   </div>
 </dialog>
-<script type="module" src="./static/70a5954ae2d5/acesso.mjs"></script>
+<script type="module" src="./static/4c4a39c6b14e/acesso.mjs"></script>
 
 </body>
 </html>
