@@ -10,11 +10,11 @@
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="script-src 'self' https://cdn.jsdelivr.net; object-src 'none'; base-uri 'none'; form-action 'none'">
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="apple-touch-icon" href="./static/d8abaacec0d5/icone-192.png">
-  <link rel="icon" href="./static/d8abaacec0d5/icone-192.png">
-  <link rel="stylesheet" href="./static/d8abaacec0d5/bootstrap.min.css">
-  <link rel="stylesheet" href="./static/d8abaacec0d5/estilo.css">
-  <link rel="stylesheet" href="./static/d8abaacec0d5/pages.css">
+  <link rel="apple-touch-icon" href="./static/7a7823b3acdd/icone-192.png">
+  <link rel="icon" href="./static/7a7823b3acdd/icone-192.png">
+  <link rel="stylesheet" href="./static/7a7823b3acdd/bootstrap.min.css">
+  <link rel="stylesheet" href="./static/7a7823b3acdd/estilo.css">
+  <link rel="stylesheet" href="./static/7a7823b3acdd/pages.css">
 
 </head>
 <body>
@@ -31,6 +31,7 @@
   <symbol id="i-trend" viewBox="0 0 24 24"><path d="m3 17 6-6 4 4 8-8m-6 0h6v6"/></symbol>
   <symbol id="i-calendar-check" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4m8-4v4M3 10h18m-13 5 2.5 2.5 5-5"/></symbol>
   <symbol id="i-exit" viewBox="0 0 24 24"><path d="M10 5H5v14h5m-1-7h12m-4-4 4 4-4 4"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15 15 5 5"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.5"/></symbol>
   <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="m3 3 18 18M10 6.2c.6-.1 1.3-.2 2-.2 6.4 0 10 6 10 6a17 17 0 0 1-3 3.4M6.4 7.8A17 17 0 0 0 2 12s3.6 6 10 6a11 11 0 0 0 4.3-.9"/></symbol>
@@ -118,6 +119,7 @@
             <p id="conta-status" class="muted" role="status" hidden></p>
           </div>
         </details>
+        <button type="button" class="btn btn-outline-secondary ajuda-botao" id="abrir-busca-global" aria-label="Buscar no Meu Caixa" aria-haspopup="dialog" aria-controls="busca-global"><svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg></button>
         <button type="button" class="btn btn-outline-secondary ajuda-botao" id="abrir-ajuda" aria-label="Guia do Meu Caixa" aria-haspopup="dialog" aria-controls="ajuda-dialogo">?</button>
       </div>
     </header>
@@ -176,7 +178,7 @@
           <button type="submit" class="btn btn-accent quick-submit" id="capturar">Salvar para revisão</button>
           <div class="controle-voz"><small id="voz-status" role="status">Toque no microfone para gravar.</small><button type="button" id="voz-cancelar" class="btn btn-sm btn-outline-secondary" hidden>Cancelar gravação</button></div>
         </form>
-        <div id="atalhos-favoritos" class="favoritos-rapidos" hidden></div>
+        <div id="atalhos-favoritos" class="favoritos-rapidos" aria-label="Lançar favorito" hidden></div>
       </section>
 
       <section id="graficos" class="data-layout graficos">
@@ -373,6 +375,7 @@
     <label id="investimento-mov-unidades-box" hidden><span id="investimento-mov-unidades-rotulo">Quantidade de cotas ou ações</span><input id="investimento-mov-unidades" class="form-control" type="number" min="0" max="999999.999999" step="0.000001"></label>
     <label>Observação<input id="investimento-mov-nota" class="form-control" maxlength="145"></label>
     <p id="investimento-mov-ajuda" class="muted"></p>
+    <output id="investimento-mov-comparacao" class="muted" aria-live="polite" hidden></output>
     <p id="investimento-mov-erro" class="text-danger" role="alert" hidden></p>
     <div class="investimento-topo"><button type="button" id="investimento-mov-excluir" class="btn btn-outline-secondary" hidden>Excluir movimentação</button><button type="submit" class="btn btn-accent">Salvar movimentação</button></div>
   </form>
@@ -588,6 +591,7 @@
             <p id="backup-status" class="muted" role="status">Uma cópia por dia, com as sete mais recentes disponíveis.</p>
             <div id="backup-escolha" class="config-form" hidden>
               <label>Data da cópia<select id="backup-data" class="form-select"></select></label>
+              <p id="backup-anexos-status" class="muted" role="status"></p>
               <button type="button" id="backup-automatico-baixar" class="btn btn-outline-secondary">Baixar cópia JSON</button>
               <button type="button" id="backup-automatico-restaurar" class="btn btn-outline-secondary">Restaurar cópia</button>
             </div>
@@ -699,6 +703,22 @@
   </main>
 </div>
 <datalist id="bancos"></datalist><datalist id="categorias"></datalist>
+<dialog id="busca-global" aria-labelledby="busca-global-titulo">
+  <div class="dialog-head"><h2 id="busca-global-titulo">Buscar no Meu Caixa</h2><form method="dialog"><button class="btn btn-outline-secondary btn-sm">Fechar</button></form></div>
+  <label class="visually-hidden" for="busca-global-termo">Buscar por nome, banco, data ou valor</label>
+  <input id="busca-global-termo" class="form-control" type="search" placeholder="Nome, banco, data ou valor" autofocus>
+  <p id="busca-global-status" class="muted" role="status"></p>
+  <div id="busca-global-resultados"></div>
+</dialog>
+<dialog id="saldo-conta-dialogo" aria-labelledby="saldo-conta-titulo">
+  <div class="dialog-head"><h2 id="saldo-conta-titulo">Conferir saldo</h2><form method="dialog"><button class="btn btn-outline-secondary btn-sm">Fechar</button></form></div>
+  <form id="saldo-conta-form" class="investimento-form">
+    <label>Data do extrato<input id="saldo-conta-data" class="form-control" type="date" required></label>
+    <label>Saldo do extrato (R$)<input id="saldo-conta-valor" class="form-control" inputmode="decimal" maxlength="20" required></label>
+    <p id="saldo-conta-resultado" role="status"></p>
+    <button class="btn btn-accent">Comparar saldos</button>
+  </form>
+</dialog>
 <dialog id="editor" aria-labelledby="editor-titulo">
   <form id="editor-form">
     <div class="dialog-head"><h2 id="editor-titulo">Novo lançamento</h2><button type="button" class="icon-btn" id="fechar" aria-label="Fechar"><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button></div>
@@ -734,6 +754,7 @@
     </div>
     <div class="dialog-actions">
       <button class="btn btn-outline-danger" id="excluir" type="button" hidden>Excluir</button>
+      <button class="btn btn-outline-secondary" id="registrar-estorno" type="button" hidden>Registrar estorno</button>
       <button class="btn btn-outline-secondary" id="favoritar" type="button">Favoritar</button>
       <button class="btn btn-outline-secondary" id="recorrente" type="button">Repetir mensalmente</button>
       <button class="btn btn-outline-secondary" id="rascunho" type="button">Salvar pendência</button>
@@ -793,7 +814,7 @@
     <details>
       <summary>Lançamentos, transferências e comprovantes</summary>
       <div><p>Em <strong>Novo lançamento</strong>, selecione o tipo, preencha descrição, valor e data e escolha o pagamento e a conta. Para mover dinheiro entre contas, use <strong>Transferência</strong> e escolha origem e destino.</p>
-        <p>Use <strong>Buscar lançamento</strong> para localizar registros do mês. Abra um item para editar, excluir ou anexar uma imagem ou PDF de até 2 MB por arquivo. Para apagar vários itens, marque as caixas, toque na lixeira e confira a lista na confirmação.</p>
+        <p>Use a <strong>lupa</strong> do cabeçalho para buscar lançamentos, faturas, contas futuras e investimentos. Use <strong>Buscar lançamento</strong> para localizar registros do mês. Abra um item para editar, excluir ou anexar uma imagem ou PDF de até 2 MB por arquivo. Para apagar vários itens, marque as caixas, toque na lixeira e confira a lista na confirmação. Abra uma compra e use <strong>Registrar estorno</strong> para vincular uma devolução total ou parcial.</p>
         <button type="button" class="btn btn-sm btn-outline-secondary" data-view="lista">Ir para Lançamentos</button></div>
     </details>
     <details>
@@ -821,7 +842,7 @@
     </details>
     <details>
       <summary>Faturas e boletos</summary>
-      <div><p>Filtre <strong>Faturas</strong> por mês, banco e situação para conferir quanto está a pagar e quanto já foi pago. Use <strong>Registrar pagamento</strong> na fatura e confira o valor e a data. A quitação baixa o saldo da conta e libera limite. A despesa da compra já consta nos lançamentos.</p>
+      <div><p>Filtre <strong>Faturas</strong> por mês, banco e situação para conferir quanto está a pagar e quanto já foi pago. Abra <strong>Detalhar fatura</strong> para conferir compras, encargos, estornos e pagamentos. Use <strong>Registrar pagamento</strong> na fatura e confira o valor e a data. A quitação baixa o saldo da conta e libera limite. A despesa da compra já consta nos lançamentos.</p>
         <p>Use <strong>Adicionar encargos</strong> na fatura correspondente para lançar o total de juros, multa e IOF em um só registro. Informe a data da cobrança. Para consultar, editar ou excluir os encargos, abra a fatura na Central de Faturas. Se a quitação já foi lançada com um valor diferente do que você pagou, edite o registro existente em <strong>Lançamentos</strong>.</p>
         <p>Boletos e contas futuras do mês aparecem na mesma tela. Cadastre, edite ou dê baixa nesses itens em <strong>Planejamento</strong>.</p>
         <button type="button" class="btn btn-sm btn-outline-secondary" data-view="faturas">Ir para Faturas</button></div>
@@ -844,7 +865,7 @@
     <details>
       <summary>Backup, restauração e lixeira</summary>
       <div><p>Em <strong>Planejamento → Backup e restauração</strong>, baixe o Excel para consulta ou o JSON para restaurar sua conta. Marque <strong>Incluir comprovantes no backup JSON</strong> para guardar também os anexos dos lançamentos. A opção vale para o download manual e aceita até 15 MB por backup.</p>
-        <p>Você também pode baixar ou restaurar uma cópia automática recente dos dados. O JSON inclui a carteira de investimentos. Confira o resumo antes de confirmar uma restauração.</p>
+        <p>As cópias automáticas incluem os comprovantes dos lançamentos ativos quando o pacote cabe no limite de 15 MB. O painel informa a última cópia completa. O JSON inclui a carteira de investimentos. Confira o resumo antes de confirmar uma restauração.</p>
         <p>Em <strong>Histórico e lixeira</strong>, encontre mudanças e recupere lançamentos ou contas futuras excluídos.</p></div>
     </details>
     <details>
@@ -925,7 +946,7 @@
     <div class="dialog-actions"><button id="conta-2fa-fechar" type="button" class="btn btn-accent">Fechar</button></div>
   </div>
 </dialog>
-<script type="module" src="./static/d8abaacec0d5/acesso.mjs"></script>
+<script type="module" src="./static/7a7823b3acdd/acesso.mjs"></script>
 
 </body>
 </html>
