@@ -10,11 +10,11 @@
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="script-src 'self' https://cdn.jsdelivr.net; object-src 'none'; base-uri 'none'; form-action 'none'">
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="apple-touch-icon" href="./static/3bdadd68ef62/icone-192.png">
-  <link rel="icon" href="./static/3bdadd68ef62/icone-192.png">
-  <link rel="stylesheet" href="./static/3bdadd68ef62/bootstrap.min.css">
-  <link rel="stylesheet" href="./static/3bdadd68ef62/estilo.css">
-  <link rel="stylesheet" href="./static/3bdadd68ef62/pages.css">
+  <link rel="apple-touch-icon" href="./static/361cff25ec8b/icone-192.png">
+  <link rel="icon" href="./static/361cff25ec8b/icone-192.png">
+  <link rel="stylesheet" href="./static/361cff25ec8b/bootstrap.min.css">
+  <link rel="stylesheet" href="./static/361cff25ec8b/estilo.css">
+  <link rel="stylesheet" href="./static/361cff25ec8b/pages.css">
 
 </head>
 <body>
@@ -30,6 +30,7 @@
   <symbol id="i-calculator" viewBox="0 0 24 24"><rect x="5" y="2.5" width="14" height="19" rx="2"/><path d="M8.5 7h7m-7 5h1m5 0h1m-7 4.5h1m5 0h1"/></symbol>
   <symbol id="i-trend" viewBox="0 0 24 24"><path d="m3 17 6-6 4 4 8-8m-6 0h6v6"/></symbol>
   <symbol id="i-calendar-check" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4m8-4v4M3 10h18m-13 5 2.5 2.5 5-5"/></symbol>
+  <symbol id="i-car" viewBox="0 0 24 24"><path d="m4 11 2-5h12l2 5M4 17v2m16-2v2M7 14h2m6 0h2"/><rect x="3" y="11" width="18" height="6" rx="2"/></symbol>
   <symbol id="i-exit" viewBox="0 0 24 24"><path d="M10 5H5v14h5m-1-7h12m-4-4 4 4-4 4"/></symbol>
   <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15 15 5 5"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
@@ -94,6 +95,7 @@
       <button data-view="faturas" class="nav-item"><svg class="icon" aria-hidden="true"><use href="#i-invoice"></use></svg> <span>Faturas</span></button>
       <button data-view="investimentos" class="nav-item"><svg class="icon" aria-hidden="true"><use href="#i-trend"></use></svg> <span>Investimentos</span></button>
       <button data-view="gestao" class="nav-item"><svg class="icon" aria-hidden="true"><use href="#i-calendar-check"></use></svg> <span>Planejamento</span></button>
+      <button data-view="frota" class="nav-item"><svg class="icon" aria-hidden="true"><use href="#i-car"></use></svg> <span>Frotas</span></button>
     </nav>
   </aside>
   <main class="workspace">
@@ -147,6 +149,7 @@
         <div><label for="filtro-meio" class="form-label">Pagamento</label><select id="filtro-meio" class="form-select"></select></div>
         <div><label for="filtro-banco" class="form-label">Banco</label><select id="filtro-banco" class="form-select"></select></div>
         <div><label for="filtro-categoria" class="form-label">Categoria</label><select id="filtro-categoria" class="form-select"></select></div>
+        <div><label for="relatorio-escopo" class="form-label">Movimentações</label><select id="relatorio-escopo" class="form-select"><option value="todos">Todas</option><option value="pessoal">Pessoais</option><option value="frota">Frota</option></select></div>
       </section>
 
       <section id="resumo-filtros" class="panel resumo-filtros" aria-label="Filtros do resumo" hidden>
@@ -401,6 +404,78 @@
     </div>
   </article>
 </section>
+      <section id="frota" class="frota-painel" hidden>
+  <div class="panel frota-controles">
+    <div class="frota-acoes">
+      <label>Veículo<select id="frota-filtro" class="form-select"><option value="">Todos os veículos</option></select></label>
+      <button id="frota-editar" type="button" class="btn btn-outline-secondary" hidden>Editar veículo</button>
+    </div>
+    <div class="frota-acoes">
+      <button id="frota-novo" type="button" class="btn btn-outline-secondary" disabled>Cadastrar veículo</button>
+      <button id="frota-entrada" type="button" class="btn btn-outline-secondary" disabled>Nova entrada</button>
+      <button id="frota-despesa" type="button" class="btn btn-accent" disabled>Nova despesa</button>
+    </div>
+  </div>
+  <p id="frota-vazio" class="panel frota-vazio muted" hidden></p>
+  <div id="frota-conteudo" class="frota-grade" hidden>
+    <dl class="frota-totais">
+      <div class="panel"><dt>Entradas</dt><dd id="frota-entradas" class="value-in">—</dd></div>
+      <div class="panel"><dt>Despesas</dt><dd id="frota-despesas" class="value-out">—</dd></div>
+      <div class="panel frota-lucro"><dt id="frota-lucro-titulo">Lucro total da frota</dt><dd id="frota-resultado">—</dd><small>Entradas menos despesas</small></div>
+    </dl>
+    <article class="panel">
+      <div class="panel-head"><div><h2>Evolução da frota</h2><p id="frota-evolucao-contexto"></p></div></div>
+      <div class="frota-corpo">
+        <div class="frota-legenda"><span class="value-in">● Entradas</span><span class="value-out">● Despesas</span></div>
+        <div id="frota-grafico" class="frota-grafico"></div>
+      </div>
+    </article>
+    <article id="frota-ranking" class="panel">
+      <div class="panel-head"><div><h2>Destaques por veículo</h2><p>Do maior para o menor no mês</p></div></div>
+      <div class="frota-corpo frota-rankings">
+        <section><h3>Maiores entradas</h3><ol id="frota-ranking-entrada"></ol></section>
+        <section><h3>Maiores despesas</h3><ol id="frota-ranking-despesa"></ol></section>
+      </div>
+    </article>
+    <article id="frota-quadro" class="panel">
+      <div class="panel-head"><div><h2>Lucro por veículo</h2><p>Selecione um veículo para consultar seus lançamentos.</p></div></div>
+      <div class="table-responsive frota-tabela">
+        <table class="table"><thead><tr><th scope="col">Veículo</th><th scope="col">Entradas</th><th scope="col">Despesas</th><th scope="col">Lucro</th></tr></thead><tbody id="frota-linhas"></tbody></table>
+      </div>
+    </article>
+    <article id="frota-perfil" class="panel" hidden>
+      <div class="panel-head"><div><h2 id="frota-perfil-nome"></h2><p id="frota-perfil-modelo"></p></div></div>
+      <dl id="frota-perfil-dados" class="frota-corpo frota-perfil-dados"></dl>
+    </article>
+    <article class="panel frota-recentes">
+      <div class="panel-head"><div><h2 id="frota-recentes-titulo">Últimos lançamentos</h2><p id="frota-recentes-contexto">Movimentos confirmados no mês selecionado</p></div></div>
+      <div id="frota-lancamentos" class="frota-corpo config-lista"></div>
+    </article>
+  </div>
+</section>
+
+<dialog id="frota-dialogo" aria-labelledby="frota-titulo">
+  <div class="dialog-head">
+    <h2 id="frota-titulo">Cadastrar veículo</h2>
+    <form method="dialog"><button type="submit" class="btn btn-outline-secondary btn-sm">Fechar</button></form>
+  </div>
+  <form id="frota-form" class="frota-form">
+    <label>Modelo<input id="frota-nome" class="form-control" maxlength="45" placeholder="Ex. Fiorino" required></label>
+    <label>Placa<input id="frota-placa" class="form-control" maxlength="12" autocapitalize="characters" placeholder="Ex. ABC1D23" required></label>
+    <label>Marca<input id="frota-marca" class="form-control" maxlength="32" placeholder="Ex. Fiat"></label>
+    <label>Apelido na frota<input id="frota-apelido" class="form-control" maxlength="40" placeholder="Ex. Entregas Centro"></label>
+    <label>Ano<input id="frota-ano" class="form-control" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="Ex. 2022"></label>
+    <label>Cor<input id="frota-cor" class="form-control" maxlength="24"></label>
+    <label>Combustível<input id="frota-combustivel" class="form-control" maxlength="24" placeholder="Ex. Flex"></label>
+    <label>Quilometragem (km)<input id="frota-quilometragem" class="form-control" inputmode="numeric" pattern="[0-9]{1,8}" maxlength="8"></label>
+    <label class="frota-campo-largo">Observações<textarea id="frota-observacoes" class="form-control" maxlength="180" rows="2"></textarea></label>
+    <p id="frota-erro" class="frota-campo-largo text-danger" role="alert" hidden></p>
+    <div class="frota-acoes frota-campo-largo">
+      <button id="frota-arquivar" type="button" class="btn btn-outline-secondary" hidden>Arquivar veículo</button>
+      <button type="submit" class="btn btn-accent">Salvar veículo</button>
+    </div>
+  </form>
+</dialog>
       <section id="painel-bancos" hidden>
         <article class="panel cadastro-banco">
           <div class="panel-head"><div><h2 id="banco-titulo">Cadastrar banco</h2><p>Se informar uma referência, use o saldo de abertura da data escolhida.</p></div></div>
@@ -528,47 +603,6 @@
         </article>
       </section>
       <section id="gestao" class="gestao-grid" hidden>
-        <article id="frota" class="panel frota-painel" hidden>
-  <div class="panel-head">
-    <div><h2>Frota de veículos</h2><p>Entradas, despesas e resultado do mês selecionado.</p></div>
-    <button id="frota-novo" type="button" class="btn btn-accent">Cadastrar veículo</button>
-  </div>
-  <div class="frota-conteudo">
-    <div class="frota-acoes">
-      <label>Veículo<select id="frota-filtro" class="form-select"></select></label>
-      <div class="frota-acoes">
-        <button id="frota-entrada" type="button" class="btn btn-outline-secondary" disabled>Nova entrada</button>
-        <button id="frota-despesa" type="button" class="btn btn-outline-secondary" disabled>Nova despesa</button>
-        <button id="frota-editar" type="button" class="btn btn-outline-secondary" disabled>Editar veículo</button>
-      </div>
-    </div>
-    <dl class="frota-totais">
-      <div><dt>Entradas</dt><dd id="frota-entradas">—</dd></div>
-      <div><dt>Despesas</dt><dd id="frota-despesas">—</dd></div>
-      <div><dt>Resultado</dt><dd id="frota-resultado">—</dd></div>
-    </dl>
-    <div id="frota-quadro" class="table-responsive">
-      <table class="table"><thead><tr><th scope="col">Veículo</th><th scope="col">Entradas</th><th scope="col">Despesas</th><th scope="col">Resultado</th></tr></thead><tbody id="frota-linhas"></tbody></table>
-    </div>
-    <div id="frota-lancamentos" class="config-lista" hidden></div>
-    <p id="frota-vazio" class="muted" hidden></p>
-  </div>
-</article>
-
-<dialog id="frota-dialogo" aria-labelledby="frota-titulo">
-  <div class="dialog-head">
-    <h2 id="frota-titulo">Cadastrar veículo</h2>
-    <form method="dialog"><button type="submit" class="btn btn-outline-secondary btn-sm">Fechar</button></form>
-  </div>
-  <form id="frota-form" class="investimento-form">
-    <label>Nome do veículo<input id="frota-nome" class="form-control" maxlength="45" placeholder="Ex. Uno de entregas" required></label>
-    <label>Placa<input id="frota-placa" class="form-control" maxlength="12" autocapitalize="characters" placeholder="Opcional"></label>
-    <div class="frota-acoes">
-      <button id="frota-arquivar" type="button" class="btn btn-outline-secondary" hidden>Arquivar veículo</button>
-      <button type="submit" class="btn btn-accent">Salvar veículo</button>
-    </div>
-  </form>
-</dialog>
         <article id="contas-futuras" class="panel contas-futuras">
           <div class="panel-head"><div><h2>Contas futuras</h2><p>Programe boletos e contas. A despesa só entra quando você registrar o pagamento.</p></div></div>
           <form id="futura-form" class="config-form">
@@ -902,9 +936,10 @@
     </details>
     <details>
       <summary>Frota de veículos</summary>
-      <div><p>Em <strong>Planejamento → Frota de veículos</strong>, cadastre cada carro pelo nome e, se quiser, pela placa. Escolha um veículo para criar uma entrada ou despesa já vinculada. Também é possível selecionar <strong>Veículo</strong> ao criar ou editar um lançamento.</p>
-        <p>Use o mês do cabeçalho para ver as entradas, as despesas e o resultado da frota. Toque no nome de um carro para conferir seus lançamentos. Ao arquivar um veículo, seu histórico continua disponível e as recorrências dele são pausadas.</p>
-        <button type="button" class="btn btn-sm btn-outline-secondary" data-view="gestao">Ir para Planejamento</button></div>
+      <div><p>Abra <strong>Frotas</strong> e cadastre cada veículo com modelo e placa. Os demais dados são opcionais. Use <strong>Nova entrada</strong> ou <strong>Nova despesa</strong> e escolha o veículo no lançamento.</p>
+        <p>Escolha o mês para ver o lucro da frota, os rankings e os últimos lançamentos. Selecione um veículo pelo filtro ou pela tabela para acompanhar o lucro dele. Arquivar mantém o histórico e pausa as recorrências do veículo.</p>
+        <p>Entradas e despesas dos veículos ficam fora dos totais do Resumo pessoal. Os saldos de contas e carteira e as faturas continuam refletindo as movimentações feitas por esses meios.</p>
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-view="frota">Ir para Frotas</button></div>
     </details>
     <details>
       <summary>Importar extrato e conferir saldo</summary>
@@ -994,7 +1029,7 @@
     <div class="dialog-actions"><button id="conta-2fa-fechar" type="button" class="btn btn-accent">Fechar</button></div>
   </div>
 </dialog>
-<script type="module" src="./static/3bdadd68ef62/acesso.mjs"></script>
+<script type="module" src="./static/361cff25ec8b/acesso.mjs"></script>
 
 </body>
 </html>
