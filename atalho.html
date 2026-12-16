@@ -10,11 +10,11 @@
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="script-src 'self' https://cdn.jsdelivr.net; object-src 'none'; base-uri 'none'; form-action 'none'">
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="apple-touch-icon" href="./static/361cff25ec8b/icone-192.png">
-  <link rel="icon" href="./static/361cff25ec8b/icone-192.png">
-  <link rel="stylesheet" href="./static/361cff25ec8b/bootstrap.min.css">
-  <link rel="stylesheet" href="./static/361cff25ec8b/estilo.css">
-  <link rel="stylesheet" href="./static/361cff25ec8b/pages.css">
+  <link rel="apple-touch-icon" href="./static/5aedb571e03e/icone-192.png">
+  <link rel="icon" href="./static/5aedb571e03e/icone-192.png">
+  <link rel="stylesheet" href="./static/5aedb571e03e/bootstrap.min.css">
+  <link rel="stylesheet" href="./static/5aedb571e03e/estilo.css">
+  <link rel="stylesheet" href="./static/5aedb571e03e/pages.css">
 
 </head>
 <body>
@@ -149,7 +149,7 @@
         <div><label for="filtro-meio" class="form-label">Pagamento</label><select id="filtro-meio" class="form-select"></select></div>
         <div><label for="filtro-banco" class="form-label">Banco</label><select id="filtro-banco" class="form-select"></select></div>
         <div><label for="filtro-categoria" class="form-label">Categoria</label><select id="filtro-categoria" class="form-select"></select></div>
-        <div><label for="relatorio-escopo" class="form-label">Movimentações</label><select id="relatorio-escopo" class="form-select"><option value="todos">Todas</option><option value="pessoal">Pessoais</option><option value="frota">Frota</option></select></div>
+        <div><label for="relatorio-escopo" class="form-label">Movimentações</label><select id="relatorio-escopo" class="form-select"><option value="todos">Financeiro principal</option><option value="frota">Frota</option></select></div>
       </section>
 
       <section id="resumo-filtros" class="panel resumo-filtros" aria-label="Filtros do resumo" hidden>
@@ -416,6 +416,7 @@
       <button id="frota-despesa" type="button" class="btn btn-accent" disabled>Nova despesa</button>
     </div>
   </div>
+  <p class="muted frota-fluxo-aviso">Registre aqui as movimentações da frota. Use <strong>Enviar para o financeiro</strong> quando quiser registrar um pagamento ou recebimento nas suas contas.</p>
   <p id="frota-vazio" class="panel frota-vazio muted" hidden></p>
   <div id="frota-conteudo" class="frota-grade" hidden>
     <dl class="frota-totais">
@@ -448,7 +449,7 @@
       <dl id="frota-perfil-dados" class="frota-corpo frota-perfil-dados"></dl>
     </article>
     <article class="panel frota-recentes">
-      <div class="panel-head"><div><h2 id="frota-recentes-titulo">Últimos lançamentos</h2><p id="frota-recentes-contexto">Movimentos confirmados no mês selecionado</p></div></div>
+      <div class="panel-head"><div><h2 id="frota-recentes-titulo">Últimos lançamentos</h2><p id="frota-recentes-contexto">Movimentos do mês selecionado</p></div><button id="frota-csv" class="btn btn-sm btn-outline-secondary" type="button">Baixar CSV</button></div>
       <div id="frota-lancamentos" class="frota-corpo config-lista"></div>
     </article>
   </div>
@@ -473,6 +474,35 @@
     <div class="frota-acoes frota-campo-largo">
       <button id="frota-arquivar" type="button" class="btn btn-outline-secondary" hidden>Arquivar veículo</button>
       <button type="submit" class="btn btn-accent">Salvar veículo</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="frota-movimento-dialogo" aria-labelledby="frota-movimento-titulo">
+  <div class="dialog-head">
+    <h2 id="frota-movimento-titulo"></h2>
+    <form method="dialog"><button type="submit" class="btn btn-outline-secondary btn-sm">Fechar</button></form>
+  </div>
+  <form id="frota-movimento-form" class="frota-form">
+    <p id="frota-movimento-info" class="frota-campo-largo" hidden></p>
+    <div id="frota-movimento-dados" class="frota-campos frota-campo-largo">
+      <label class="frota-campo-largo">Veículo<select id="frota-movimento-veiculo" class="form-select" required></select></label>
+      <label class="frota-campo-largo">Descrição<input id="frota-movimento-descricao" class="form-control" maxlength="160" required></label>
+      <label>Valor (R$)<input id="frota-movimento-valor" class="form-control" inputmode="decimal" maxlength="17" required></label>
+      <label>Data do lançamento<input id="frota-movimento-data" class="form-control" type="date" required></label>
+      <label class="frota-campo-largo">Categoria <input id="frota-movimento-categoria" class="form-control" maxlength="60"></label>
+    </div>
+    <div id="frota-envio-dados" class="frota-campos frota-campo-largo" hidden>
+      <label id="frota-envio-data-label">Data efetiva<input id="frota-envio-data" class="form-control" type="date"></label>
+      <label id="frota-envio-meio-label">Forma de pagamento<select id="frota-envio-meio" class="form-select"></select></label>
+      <label id="frota-envio-banco-label" class="frota-campo-largo" hidden>Conta<select id="frota-envio-banco" class="form-select"></select></label>
+      <label id="frota-envio-cartao-label" class="frota-campo-largo" hidden>Cartão<select id="frota-envio-cartao" class="form-select"></select></label>
+      <p id="frota-envio-aviso" class="frota-campo-largo muted"></p>
+    </div>
+    <p id="frota-movimento-erro" class="frota-campo-largo text-danger" role="alert" hidden></p>
+    <div class="frota-acoes frota-campo-largo">
+      <button id="frota-movimento-excluir" type="button" class="btn btn-outline-secondary" hidden>Excluir</button>
+      <button id="frota-movimento-salvar" type="submit" class="btn btn-accent"></button>
     </div>
   </form>
 </dialog>
@@ -810,7 +840,6 @@
       <label id="transferencia-origem-box" hidden>Banco de origem<select id="transferencia-origem" class="form-select"></select></label>
       <label id="transferencia-destino-box" hidden>Banco de destino<select id="transferencia-destino" class="form-select"></select></label>
       <small id="aviso-banco" class="muted full" hidden></small>
-      <label id="veiculo-box" hidden>Veículo<select id="veiculo" class="form-select"></select></label>
       <label id="categoria-box">Categoria<input id="categoria" list="categorias" class="form-control" maxlength="60"></label>
       <label id="parcelas-box" hidden>Parcelas<input id="parcelas" type="number" min="1" max="48" class="form-control" value="1"></label>
       <label class="full" id="quitacao-box"><input type="checkbox" id="quitacao"> É pagamento de fatura</label>
@@ -936,9 +965,9 @@
     </details>
     <details>
       <summary>Frota de veículos</summary>
-      <div><p>Abra <strong>Frotas</strong> e cadastre cada veículo com modelo e placa. Os demais dados são opcionais. Use <strong>Nova entrada</strong> ou <strong>Nova despesa</strong> e escolha o veículo no lançamento.</p>
+      <div><p>Abra <strong>Frotas</strong> e cadastre cada veículo com modelo e placa. Os demais dados são opcionais. Use <strong>Nova entrada</strong> ou <strong>Nova despesa</strong>, escolha o veículo e salve na frota.</p>
         <p>Escolha o mês para ver o lucro da frota, os rankings e os últimos lançamentos. Selecione um veículo pelo filtro ou pela tabela para acompanhar o lucro dele. Arquivar mantém o histórico e pausa as recorrências do veículo.</p>
-        <p>Entradas e despesas dos veículos ficam fora dos totais do Resumo pessoal. Os saldos de contas e carteira e as faturas continuam refletindo as movimentações feitas por esses meios.</p>
+        <p>Quando o pagamento ou recebimento acontecer, use <strong>Enviar para o financeiro</strong> e confirme a data efetiva, a forma e a conta. Dinheiro vai para a Carteira. Movimentos ainda internos aparecem na aba Frotas e no CSV da frota. A data original continua no histórico do veículo.</p>
         <button type="button" class="btn btn-sm btn-outline-secondary" data-view="frota">Ir para Frotas</button></div>
     </details>
     <details>
@@ -1029,7 +1058,7 @@
     <div class="dialog-actions"><button id="conta-2fa-fechar" type="button" class="btn btn-accent">Fechar</button></div>
   </div>
 </dialog>
-<script type="module" src="./static/361cff25ec8b/acesso.mjs"></script>
+<script type="module" src="./static/5aedb571e03e/acesso.mjs"></script>
 
 </body>
 </html>
